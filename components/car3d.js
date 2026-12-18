@@ -2001,13 +2001,29 @@ window.CarStage = (function () {
   const rayOrigTmp = new THREE.Vector3();
   const rayTipTmp = new THREE.Vector3();
   function cast3DSensorRays(nowSec = performance.now() * 0.001) {
-    const res = { dL: 18, dF: 18, dR: 18 };
+    const res = { dL: 18, dF: 18, dR: 18, leftOff: false, rightOff: false };
     if (!robotRoot) return res;
     robotRoot.updateMatrixWorld();
     const wavePhase = (nowSec * 0.55) % 1;
     const sensorHalfW = 0.42;
 
     liveSensorRays.forEach((item) => {
+      const isDisabled =
+        liveSimMode === "auto" &&
+        ((liveMazeRule === "left" && item.key === "usRight") ||
+          (liveMazeRule === "right" && item.key === "usLeft"));
+      if (item.fanMesh) item.fanMesh.visible = !isDisabled;
+      if (item.threshMesh) item.threshMesh.visible = !isDisabled;
+      if (item.threshArcMesh) item.threshArcMesh.visible = !isDisabled;
+      if (item.borderMesh) item.borderMesh.visible = !isDisabled;
+      if (item.txArcMesh) item.txArcMesh.visible = !isDisabled;
+      if (item.rxArcMesh) item.rxArcMesh.visible = !isDisabled;
+      if (item.dot) item.dot.visible = !isDisabled;
+      if (isDisabled) {
+        if (item.key === "usLeft") res.leftOff = true;
+        if (item.key === "usRight") res.rightOff = true;
+        return;
+      }
       const grp = anchorGroups[item.key];
       if (!grp) return;
       rayOrigTmp.set(-0.32, 0.02, 0).applyMatrix4(grp.matrixWorld);
@@ -2550,6 +2566,8 @@ window.CarStage = (function () {
       liveTelemetry.leftCm = Math.round(rays.dL * 10);
       liveTelemetry.frontCm = Math.round(rays.dF * 10);
       liveTelemetry.rightCm = Math.round(rays.dR * 10);
+      liveTelemetry.leftOff = Boolean(rays.leftOff);
+      liveTelemetry.rightOff = Boolean(rays.rightOff);
 
       let vLinear = 0;
       let dYaw = 0;
@@ -2675,6 +2693,56 @@ window.CarStage = (function () {
                 vLinear = 4.6;
                 diffRatio = err * 0.16;
                 liveTelemetry.action = "Bám thẳng giữa hành lang";
+              }
+            } else if (liveMazeRule === "left") {
+              // True single-wall Left follower: uses ONLY Front & Left sensors (Right sensor OFF)
+              if (rays.dF < sensorTurnCfg.front) {
+                dYaw = 2.15 * dt;
+                vLinear = rays.dF < sensorTurnCfg.front * 0.65 ? 0.0 : 1.0;
+                diffRatio = 0.88;
+                liveTelemetry.action = "Bám Trái: Gặp tường trước → Rẽ Phải";
+              } else if (rays.dL > sensorTurnCfg.openSide) {
+                dYaw = -1.65 * dt;
+                vLinear = 3.1;
+                diffRatio = -0.55;
+                liveTelemetry.action = "Bám Trái: Trái mở lối → Bám cua Trái";
+              } else {
+                const target = sensorTurnCfg.left;
+                const err = THREE.MathUtils.clamp(rays.dL - target, -2.0, 2.0);
+                dYaw = -err * 0.85 * dt;
+                vLinear = 4.0;
+                diffRatio = -err * 0.22;
+                liveTelemetry.action =
+                  rays.dL < target * 0.85
+                    ? "Bám Trái: Sát tường → Chỉnh Phải"
+                    : rays.dL > target * 1.15
+                      ? "Bám Trái: Xa tường → Áp sát Trái"
+                      : "Bám Trái: Đang bám sát tường Trái";
+              }
+            } else if (liveMazeRule === "right") {
+              // True single-wall Right follower: uses ONLY Front & Right sensors (Left sensor OFF)
+              if (rays.dF < sensorTurnCfg.front) {
+                dYaw = -2.15 * dt;
+                vLinear = rays.dF < sensorTurnCfg.front * 0.65 ? 0.0 : 1.0;
+                diffRatio = -0.88;
+                liveTelemetry.action = "Bám Phải: Gặp tường trước → Rẽ Trái";
+              } else if (rays.dR > sensorTurnCfg.openSide) {
+                dYaw = 1.65 * dt;
+                vLinear = 3.1;
+                diffRatio = 0.55;
+                liveTelemetry.action = "Bám Phải: Phải mở lối → Bám cua Phải";
+              } else {
+                const target = sensorTurnCfg.right;
+                const err = THREE.MathUtils.clamp(rays.dR - target, -2.0, 2.0);
+                dYaw = err * 0.85 * dt;
+                vLinear = 4.0;
+                diffRatio = err * 0.22;
+                liveTelemetry.action =
+                  rays.dR < target * 0.85
+                    ? "Bám Phải: Sát tường → Chỉnh Trái"
+                    : rays.dR > target * 1.15
+                      ? "Bám Phải: Xa tường → Áp sát Phải"
+                      : "Bám Phải: Đang bám sát tường Phải";
               }
             } else if (rays.dF < sensorTurnCfg.front) {
               const leftOpen = rays.dL > sensorTurnCfg.openSide;
