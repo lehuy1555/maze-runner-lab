@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maze Runner — Giải phẫu Xe Robot Dò Mê Cung</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./vendor/three.min.js" defer></script>
+  <script src="./data/modules.js" defer></script>
+  <script src="./data/lessons.js" defer></script>
+  <script src="./data/wires.js" defer></script>
+  <script src="./components/car3d.js" defer></script>
+  <script src="./components/simulators.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="shell" id="app-shell">
+    <!-- TOP HEADER -->
+    <header class="header">
+      <div class="header__left">
+        <button id="btn-mobile-menu" class="tool-btn mobile-only" aria-label="Mở danh mục module" title="Danh mục module">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+        <div class="brand">
+          <img class="brand__dut" src="./assets/dut_logo.svg" alt="Logo Đại học Bách khoa - ĐH Đà Nẵng (DUT)" title="Trường Đại học Bách khoa - ĐH Đà Nẵng (DUT)" />
+          <div class="brand__text">
+            <strong>Maze Runner</strong>
+          </div>
+        </div>
+      </div>
+
+      <nav class="topnav" aria-label="Chế độ học tập">
+        <button class="topnav__item is-active" data-step="theory">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          <span>Giải phẫu</span>
+        </button>
+        <button class="topnav__item" data-step="sim">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="6 3 20 12 6 21 6 3"/>
+          </svg>
+          <span>Mô phỏng</span>
+        </button>
+        <button class="topnav__item" data-step="code">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span>Đấu dây & Code</span>
+        </button>
+        <button class="topnav__item" data-step="quiz">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Bài tập & Quiz</span>
+        </button>
+      </nav>
+
+      <div class="header__tools">
+        <button id="btn-search" class="search" type="button" title="Tìm kiếm nhanh (Ctrl + K)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span class="search__placeholder">Tìm chủ đề…</span>
+          <kbd class="search__kbd">Ctrl K</kbd>
+        </button>
+
+        <button id="btn-theme-toggle" class="tool-btn" type="button" aria-label="Chuyển giao diện Sáng / Tối" title="Chuyển Sáng / Tối">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE GRID -->
+    <div class="workspace" id="workspace">
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar" id="sidebar" aria-label="Mục lục khóa học">
+        <div class="sidebar__head">
+          <span class="sidebar__title">Khóa học</span>
+          <span class="sidebar__count">6 module</span>
+        </div>
+
+        <div class="toc" id="sidebar-toc"></div>
+
+        <button id="btn-live-sim" class="sidebar-sim-btn" type="button" title="Mở màn hình giả lập xe 3D trong mê cung">
+          <span>▶ Giả lập Xe 3D</span>
+          <small>Sa bàn Mê cung &amp; Cài đặt</small>
+        </button>
+
+        <div class="course-progress">
+          <div class="course-progress__top">
+            <span>Tiến độ</span>
+            <strong id="progress-text">0 / 6</strong>
+          </div>
+          <div class="course-progress__bar">
+            <div class="course-progress__fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER INTERACTIVE STAGE -->
+      <main class="lesson" id="lesson-stage">
+        <div class="lesson__top">
+          <div class="lesson__intro">
+            <h1 class="lesson__title" id="lesson-title">Não bộ: Arduino Uno R3 & IDE</h1>
+            <p class="lesson__summary" id="lesson-summary"></p>
+          </div>
+
+          <div class="lesson__meta-right">
+            <div class="crumbs" aria-label="Vị trí hiện tại">
+              <div class="crumbs__chip">
+                <span>Giải phẫu xe</span>
+              </div>
+              <div class="crumbs__row">
+                <span class="crumbs__elbow" aria-hidden="true"></span>
+                <div class="crumbs__chip is-active" id="crumb-module">01. Arduino Uno R3</div>
+              </div>
+            </div>
+
+            <div class="layer-switch" role="group" aria-label="Chế độ lớp xe">
+              <button class="layer-btn is-active" data-layer="assembly">Lắp ráp</button>
+              <button class="layer-btn" data-layer="xray">X-Ray</button>
+              <button class="layer-btn" data-layer="exploded">Tách lớp</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-canvas" id="stage-canvas">
+          <div class="stage-3d-wrap" id="stage-3d-wrap">
+            <div class="car-container" id="car-container"></div>
+            <svg class="callout-svg" id="callout-svg" aria-hidden="true"></svg>
+            <div class="hotspots-layer" id="hotspots-layer"></div>
+            <div class="wire-pins-layer" id="wire-pins-layer" aria-hidden="true"></div>
+            <div class="anatomy-popover" id="anatomy-popover" aria-hidden="true">
+              <div class="anatomy-popover__head">
+                <span class="anatomy-popover__badge" id="pop-badge">Thông số</span>
+                <button id="btn-close-pop" class="anatomy-popover__close" type="button" aria-label="Thu gọn hộp nổi">✕</button>
+              </div>
+              <h3 class="anatomy-popover__title" id="pop-title">Tên bộ phận</h3>
+              <button class="anatomy-popover__photo-btn" id="btn-pop-photo" type="button" title="Bấm để phóng to ảnh">
+                <img id="pop-img" class="anatomy-popover__photo" src="" alt="" />
+                <span class="anatomy-popover__zoom">Phóng to</span>
+              </button>
+              <div class="wire-route-box" id="pop-wire-route" style="display:none">
+                <div class="wire-route-box__bar" id="pop-wire-bar"></div>
+                <div class="wire-route-box__pins">
+                  <span id="pop-wire-from">Nguồn</span>
+                  <span class="wire-route-box__arrow">➔</span>
+                  <span id="pop-wire-to">Đích</span>
+                </div>
+              </div>
+              <p class="anatomy-popover__desc" id="pop-desc"></p>
+              <div class="anatomy-popover__spec" id="pop-spec"></div>
+              <div class="anatomy-popover__foot">
+                <button id="btn-pop-prev" class="pop-nav-btn" type="button">◀ Trước</button>
+                <span id="pop-step-idx" class="pop-step-idx">1 / 4</span>
+                <button id="btn-pop-next" class="pop-nav-btn" type="button">Tiếp ▶</button>
+              </div>
+            </div>
+            <div class="stage-controls">
+              <button id="btn-cam-overview" class="stage-ctrl-btn" type="button" title="Đưa camera về góc nhìn toàn cảnh xe">Toàn cảnh 3D</button>
+              <button id="btn-cam-autorotate" class="stage-ctrl-btn" type="button" title="Bật/tắt tự động xoay">Xoay tự động</button>
+              <button id="btn-exit-focus" class="stage-ctrl-btn is-active" type="button" hidden title="Thoát chọn linh kiện & bỏ làm mờ (Phím Esc)">Thoát chọn (Esc)</button>
+            </div>
+          </div>
+          <div class="stage-tip">Chuột trái xoay 360° • Chuột phải kéo vùng nhìn • Cuộn để zoom • Click linh kiện / dây để soi • Esc bỏ chọn</div>
+        </div>
+      </main>
+
+      <!-- RIGHT NARRATIVE & SIMULATOR RAIL -->
+      <aside class="rail" aria-label="Nội dung bước học">
+        <div class="card step-card">
+          <div class="step-card__head">
+            <span class="step-card__counter" id="step-counter">Bước 1 / 4</span>
+            <span class="kind kind--concept" id="step-kind-badge">
+              <span class="kind__dot"></span>
+              <span id="step-kind-label">Khái niệm</span>
+            </span>
+          </div>
+          <h2 class="step-card__title" id="step-title">Cấu tạo & Nguyên lý</h2>
+          <div class="step-card__body" id="step-body"></div>
+        </div>
+
+        <div class="card live-sim-hud" id="live-sim-hud" hidden>
+          <div class="live-sim-hud__head">
+            <strong>Giả lập Xe 3D</strong>
+            <div class="live-sim-head-actions">
+              <button type="button" class="sim-act-btn" id="btn-sim-reset" title="Đưa xe về vạch START">↺ Đặt lại</button>
+              <button type="button" class="sim-act-btn sim-act-btn--exit" id="btn-sim-close" title="Thoát giả lập 3D (Esc)">✕ Thoát</button>
+            </div>
+          </div>
+
+          <div class="sim-seg live-sim-modes" role="tablist" aria-label="Chế độ điều khiển">
+            <button type="button" class="sim-mode-btn is-active" data-sim-mode="auto">Tự hành</button>
+            <button type="button" class="sim-mode-btn" data-sim-mode="manual">Tự lái WASD</button>
+          </div>
+
+          <div class="sim-tele-card">
+            <div class="sim-tele-grid">
+              <div class="sim-tele-tile">
+                <span>Trái</span>
+                <strong id="sim-d-left">--</strong>
+              </div>
+              <div class="sim-tele-tile">
+                <span>Trước</span>
+                <strong id="sim-d-front">--</strong>
+              </div>
+              <div class="sim-tele-tile">
+                <span>Phải</span>
+                <strong id="sim-d-right">--</strong>
+              </div>
+            </div>
+            <div class="sim-tele-status" id="sim-status-text">Sẵn sàng</div>
+          </div>
+
+          <div class="sim-seg sim-seg--sub" id="live-sim-subtabs" role="tablist" aria-label="Nhóm cài đặt giả lập">
+            <button type="button" class="sim-tab-btn is-active" data-sim-tab="ctrl">Điều khiển</button>
+            <button type="button" class="sim-tab-btn" data-sim-tab="adv">Lùi &amp; Timeout</button>
+          </div>
+
+          <div class="sim-tab-panel" id="sim-tab-ctrl">
+            <section class="sim-section" id="live-sim-rules">
+              <div class="sim-section__title">Thuật toán</div>
+              <div class="live-sim-rules">
+                <button type="button" class="sim-rule-btn is-active" data-sim-rule="left">Bám Trái</button>
+                <button type="button" class="sim-rule-btn" data-sim-rule="right">Bám Phải</button>
+                <button type="button" class="sim-rule-btn" data-sim-rule="straight">Bám Thẳng</button>
+                <button type="button" class="sim-rule-btn" data-sim-rule="optimal">Frontier (Mù)</button>
+              </div>
+            </section>
+
+            <section class="sim-section" id="live-sim-antistuck-sec">
+              <button type="button" class="sim-switch-btn" id="btn-sim-anti-stuck" title="Kích hoạt tự lùi &amp; xoay khi xe bị kẹt góc">
+                <span>↩ Tự lùi chống kẹt</span>
+                <em class="sim-switch-pill">TẮT</em>
+              </button>
+            </section>
+
+            <div class="sim-card-group" id="live-sim-sensor-cfg">
+              <div class="sim-section__title">Ngưỡng xoay cảm biến</div>
+              <div class="sim-cfg-grid">
+                <label class="sim-cfg-item" for="cfg-turn-left">
+                  <span class="sim-cfg-row"><span>Ngưỡng Trái</span><strong id="cfg-turn-left-val">32 cm</strong></span>
+                  <input id="cfg-turn-left" type="range" min="15" max="90" value="32" />
+                </label>
+                <label class="sim-cfg-item" for="cfg-turn-front">
+                  <span class="sim-cfg-row"><span>Ngưỡng Trước</span><strong id="cfg-turn-front-val">46 cm</strong></span>
+                  <input id="cfg-turn-front" type="range" min="15" max="90" value="46" />
+                </label>
+                <label class="sim-cfg-item" for="cfg-turn-right">
+                  <span class="sim-cfg-row"><span>Ngưỡng Phải</span><strong id="cfg-turn-right-val">32 cm</strong></span>
+                  <input id="cfg-turn-right" type="range" min="15" max="90" value="32" />
+                </label>
+                <div class="sim-cfg-sep" aria-hidden="true"></div>
+                <label class="sim-cfg-item" for="cfg-open-front">
+                  <span class="sim-cfg-row"><span>Trống Trước (&gt; đi thẳng)</span><strong id="cfg-open-front-val">75 cm</strong></span>
+                  <input id="cfg-open-front" type="range" min="35" max="150" value="75" />
+                </label>
+                <label class="sim-cfg-item" for="cfg-open-side">
+                  <span class="sim-cfg-row"><span>Mở lối Trái/Phải (&gt; rẽ)</span><strong id="cfg-open-side-val">62 cm</strong></span>
+                  <input id="cfg-open-side" type="range" min="35" max="130" value="62" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-tab-panel" id="sim-tab-adv" hidden>
+            <div class="sim-card-group">
+              <div class="sim-section__title">Chống kẹt &amp; Tự lùi</div>
+              <div class="sim-cfg-grid">
+                <label class="sim-cfg-item" for="cfg-stuck-delay">
+                  <span class="sim-cfg-row"><span>Độ trễ phát hiện kẹt</span><strong id="cfg-stuck-delay-val">1.0 s</strong></span>
+                  <input id="cfg-stuck-delay" type="range" min="0.3" max="3.0" step="0.1" value="1.0" />
+                </label>
+                <label class="sim-cfg-item" for="cfg-rev-dur">
+                  <span class="sim-cfg-row"><span>Thời gian tự lùi &amp; xoay</span><strong id="cfg-rev-dur-val">1.2 s</strong></span>
+                  <input id="cfg-rev-dur" type="range" min="0.4" max="2.5" step="0.1" value="1.2" />
+                </label>
+              </div>
+            </div>
+
+            <div class="sim-card-group">
+              <div class="sim-section__title">Cảm biến HC-SR04</div>
+              <div class="sim-cfg-grid">
+                <label class="sim-cfg-item" for="cfg-sensor-timeout">
+                  <span class="sim-cfg-row"><span>Timeout pulseIn()</span><strong id="cfg-sensor-timeout-val">24 ms · ~412 cm</strong></span>
+                  <input id="cfg-sensor-timeout" type="range" min="4" max="38" step="1" value="24" />
+                </label>
+              </div>
+            </div>
+
+            <button type="button" class="sim-act-btn sim-act-btn--wide" id="btn-sim-cfg-default">↺ Khôi phục mặc định</button>
+          </div>
+
+          <section class="sim-section live-sim-dpad" id="live-sim-dpad" hidden>
+            <div class="sim-section__title">Bàn phím ảo (WASD / mũi tên)</div>
+            <div class="sim-dpad-grid">
+              <button type="button" class="dpad-btn" data-drive="1,0">▲ Tiến (W)</button>
+              <button type="button" class="dpad-btn" data-drive="0,1">◀ Trái (A)</button>
+              <button type="button" class="dpad-btn" data-drive="0,0">■ Dừng</button>
+              <button type="button" class="dpad-btn" data-drive="0,-1">▶ Phải (D)</button>
+              <button type="button" class="dpad-btn" data-drive="-1,0">▼ Lùi (S)</button>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- BOTTOM LESSON BAR -->
+      <footer class="lessonbar">
+        <div class="lessonbar__info">
+          <div class="lessonbar__icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <div class="lessonbar__meta" id="lessonbar-meta">Module 1 / 6 · Slide 4–10</div>
+            <div class="lessonbar__name" id="lessonbar-name">Arduino Uno R3</div>
+          </div>
+        </div>
+
+        <div class="stepper" id="stepper" role="tablist" aria-label="Các bước trong module"></div>
+
+        <div class="lessonbar__actions">
+          <button id="btn-prev-step" class="btn btn--ghost" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            <span class="btn__label">Trước</span>
+          </button>
+          <button id="btn-next-step" class="btn btn--primary" type="button">
+            <span class="btn__label">Tiếp theo</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- HOVER TOOLTIP -->
+  <div class="hover-tooltip" id="hover-tooltip" role="status" aria-hidden="true"></div>
+
+  <!-- SEARCH MODAL (CTRL + K) -->
+  <div class="search-modal" id="search-modal" aria-hidden="true">
+    <div class="search-modal__dialog" role="dialog" aria-modal="true" aria-label="Tìm kiếm chủ đề">
+      <div class="search-modal__input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="search-input" type="text" placeholder="Tìm PWM, HC-SR04, L298N, CH340, bám tường, BTVN..." autocomplete="off" />
+        <button id="btn-close-search" class="kbd-btn" type="button">ESC</button>
+      </div>
+      <div class="search-modal__results" id="search-results"></div>
+    </div>
+  </div>
+
+  <!-- EXPANDED LECTURE POPUP MODAL -->
+  <div class="lesson-modal" id="lesson-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lm-title">
+    <div class="lesson-modal__dialog">
+      <div class="lesson-modal__head">
+        <div class="lesson-modal__meta">
+          <span class="lesson-modal__tag" id="lm-tag">Khái niệm</span>
+          <span class="lesson-modal__slides" id="lm-slides">Slide</span>
+        </div>
+        <button id="btn-close-lesson-modal" class="lesson-modal__close" type="button" aria-label="Đóng bài giảng (Esc)">✕ Đóng</button>
+      </div>
+      <h2 class="lesson-modal__title" id="lm-title">Tiêu đề bài giảng</h2>
+      <div class="lesson-modal__body" id="lm-body"></div>
+      <div class="lesson-modal__foot">
+        <button id="btn-lm-prev" class="btn btn--ghost" type="button">◀ Chủ đề trước</button>
+        <span class="lesson-modal__counter" id="lm-counter">1 / 6</span>
+        <button id="btn-lm-next" class="btn btn--primary" type="button">Chủ đề tiếp theo ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX MODAL -->
+  <div class="lightbox-modal" id="image-lightbox" aria-hidden="true">
+    <div class="lightbox-modal__dialog" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+      <button id="btn-close-lightbox" class="lightbox-modal__close" type="button" aria-label="Đóng ảnh">✕</button>
+      <img id="lightbox-img" src="" alt="" />
+      <div class="lightbox-modal__caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+</body>
+</html>
