@@ -49,14 +49,14 @@ window.ModuleSimulators = (function () {
     const pinInfo = {
       power: { title: "Power & GND (Vin, 5V, 3.3V, GND)", desc: "Cấp hoặc nhận nguồn cho board và cảm biến. Tuyệt đối không chập 5V với GND; luôn nối chung GND giữa các mạch." },
       digital: { title: "Digital I/O (D0 – D13)", desc: "Chỉ xuất/đọc 2 mức logic: HIGH (5V / 1) hoặc LOW (0V / 0). Dùng cho Trig/Echo siêu âm và IN1–IN4 của L298N." },
-      analog: { title: "Analog Input (A0 – A5)", desc: "Đọc tín hiệu điện áp biến thiên 0–5V thành số 0–1023 (ADC 10-bit). Cũng có thể dùng như chân Digital (như A0 cho Echo ở Slide 38)." },
+      analog: { title: "Analog Input (A0 – A5)", desc: "Đọc tín hiệu điện áp biến thiên 0–5V thành số 0–1023 (ADC 10-bit). Cũng có thể dùng như chân Digital (ví dụ A0 cho chân Echo)." },
       pwm: { title: "PWM Output (~ 3, 5, 6, 9, 10, 11)", desc: "Xuất xung vuông băm áp theo Duty Cycle 0–255 qua analogWrite(pin, val). Dùng chỉnh tốc độ ENA/ENB cho 2 bánh xe." }
     };
 
     container.innerHTML = `
       <div class="sim-card">
         <div class="sim-header">
-          <h4>Phòng lab Pinout & Xung PWM (Slide 18–22)</h4>
+          <h4>Phòng lab Pinout & Xung PWM</h4>
         </div>
         <div class="chip-row" id="pin-group-tabs">
           <button class="chip-btn" data-group="power">Power/GND</button>
@@ -192,9 +192,9 @@ window.ModuleSimulators = (function () {
     container.innerHTML = `
       <div class="sim-card">
         <div class="sim-header">
-          <h4>Mô phỏng Sóng siêu âm HC-SR04 (Slide 23–26)</h4>
+          <h4>Mô phỏng Sóng siêu âm HC-SR04</h4>
           <div class="chip-row">
-            <button id="btn-preset-20" class="chip-btn is-active">Ví dụ Slide 26 (20 cm)</button>
+            <button id="btn-preset-20" class="chip-btn is-active">Ví dụ chuẩn (20 cm)</button>
             <button id="btn-preset-over" class="chip-btn">Vượt tầm (&gt;400 cm)</button>
           </div>
         </div>
@@ -478,7 +478,7 @@ window.ModuleSimulators = (function () {
     container.innerHTML = `
       <div class="sim-card">
         <div class="sim-header">
-          <h4>Thử nghiệm Lái Vi Sai (Slide 32–33, 37)</h4>
+          <h4>Thử nghiệm Lái Vi Sai</h4>
         </div>
         <div class="chip-row" id="drive-btns">
           <button class="chip-btn is-active" data-cmd="tien">tien()</button>
@@ -494,7 +494,7 @@ window.ModuleSimulators = (function () {
         </div>
         <div class="sim-divider"></div>
         <div class="checklist-box">
-          <strong>Checklist hoàn thiện xe (Slide 33):</strong>
+          <strong>Checklist hoàn thiện xe:</strong>
           <label><input type="checkbox" checked /> Cân chỉnh tốc độ 2 motor để xe đi thẳng không bị lệch</label>
           <label><input type="checkbox" /> Căn thời gian <code>delay()</code> quay góc vuông 90° chuẩn</label>
           <label><input type="checkbox" /> Bó gọn dây Jumper, decor xe gọn không che cảm biến</label>
@@ -533,7 +533,7 @@ window.ModuleSimulators = (function () {
     container.innerHTML = `
       <div class="sim-card">
         <div class="sim-header">
-          <h4>Kiểm tra Mạch Nguồn & Chung Mass (Slide 15, 29)</h4>
+          <h4>Kiểm tra Mạch Nguồn & Chung Mass</h4>
         </div>
         <div class="power-switches">
           <button class="pin-toggle is-high" data-sw="batteryOn">Công tắc Pin 18650 (7.4V): <span>BẬT</span></button>
@@ -592,7 +592,7 @@ window.ModuleSimulators = (function () {
     container.innerHTML = `
       <div class="sim-card">
         <div class="sim-header">
-          <h4>Sân Mê Cung Mô phỏng Bám tường (Slide 13, 30)</h4>
+          <h4>Sân Mê Cung Mô phỏng Bám tường</h4>
           <button type="button" id="btn-maze-3d-launch" class="chip-btn is-active">▶ Chạy trên Xe 3D</button>
         </div>
         <div class="maze-toolbar">

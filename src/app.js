@@ -619,7 +619,7 @@
         </div>
         <div class="code-block-wrap">
           <div class="code-toolbar">
-            <span>Arduino C++ (${mod.slides})</span>
+            <span>Arduino C++</span>
             <button id="btn-copy-code" type="button">Sao chép</button>
           </div>
           <pre><code>${escapeHtml(mod.code)}</code></pre>
@@ -738,7 +738,7 @@
   }
 
   function renderLessonBar(mod) {
-    lessonbarMetaEl.textContent = `Module ${mod.order} / ${DATA.modules.length} · ${mod.slides}`;
+    lessonbarMetaEl.textContent = `Module ${mod.order} / ${DATA.modules.length}`;
     lessonbarNameEl.textContent = mod.shortName;
 
     const curIdx = STEPS.findIndex((s) => s.id === activeStep);
@@ -854,7 +854,7 @@
     const mod = getModule(modId);
     tooltipEl.innerHTML = `
       <strong>0${mod.order}. ${mod.name}</strong>
-      <span>${mod.slides}</span>
+      <span>Module ${mod.order}</span>
       <div>Click để phóng to & giải phẫu chi tiết</div>
     `;
     tooltipEl.style.display = "block";
@@ -900,7 +900,6 @@
         m.name,
         m.shortName,
         m.subtitle,
-        m.slides,
         m.summary,
         m.code,
         (m.subparts || []).map((s) => s.name + " " + s.shortDesc).join(" "),
@@ -928,7 +927,7 @@
           <strong>0${it.mod.order}. ${it.mod.name}</strong>
           <span>${it.hint}</span>
         </div>
-        <span>${it.mod.slides}</span>
+        <span>Module ${it.mod.order}</span>
       </button>
     `
       )
@@ -2536,7 +2535,7 @@
           <text x="65" y="40" fill="#fdba74" font-size="10" font-weight="800" text-anchor="middle">Bám Trái / Phải</text>
           <text x="65" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Luôn ưu tiên 1 vách</text>
           <text x="65" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Đơn giản · Dễ cài</text>
-          <text x="65" y="88" fill="#fbbf24" font-size="8" text-anchor="middle">Slide 30–31</text>
+          <text x="65" y="88" fill="#fbbf24" font-size="8" text-anchor="middle">Bám tường</text>
           <rect x="133" y="18" width="114" height="82" rx="8" fill="#312724" stroke="#4ade80" stroke-width="1.5"/>
           <text x="190" y="40" fill="#86efac" font-size="10" font-weight="800" text-anchor="middle">Bám Thẳng</text>
           <text x="190" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Giữ giữa hành lang</text>
@@ -2585,15 +2584,17 @@
     if (!lessonModalEl || !lessonDeck.length) return;
     const item = lessonDeck[lessonDeckIdx];
     lmTagEl.textContent = item.tag || "Bài giảng";
-    lmSlidesEl.textContent = item.slides || "";
+    lmSlidesEl.textContent = ""; lmSlidesEl.hidden = true;
     lmTitleEl.textContent = item.title || "";
     lmCounterEl.textContent = `${lessonDeckIdx + 1} / ${lessonDeck.length}`;
     if (btnLmPrevEl) btnLmPrevEl.disabled = lessonDeckIdx === 0;
     if (btnLmNextEl) btnLmNextEl.disabled = lessonDeckIdx === lessonDeck.length - 1;
 
-    const isHeroImg = Boolean(item.largeImage || ((item.images || []).length === 1 && !item.widget && !item.diagram));
+    const isPureHero = Boolean((item.largeImage && !item.diagram && !item.widget) || ((item.images || []).length === 1 && !item.widget && !item.diagram));
+    const isLargeWithDiagram = Boolean(item.largeImage && (item.diagram || item.widget));
+    const imgGridCls = isPureHero ? " lm-img-grid--hero" : isLargeWithDiagram ? " lm-img-grid--large" : "";
     const imagesHtml = (item.images || []).length
-      ? `<div class="lm-img-grid${isHeroImg ? " lm-img-grid--hero" : ""}">
+      ? `<div class="lm-img-grid${imgGridCls}">
           ${item.images
             .map(
               (im, idx) => `
@@ -2601,6 +2602,26 @@
               <img src="${im.src}" alt="${escapeHtml(im.caption)}" />
               <span>${im.caption}</span>
             </button>`
+            )
+            .join("")}
+        </div>`
+      : "";
+
+    const qrHtml = (item.qrLinks || []).length
+      ? `<div class="lm-qr-grid">
+          ${item.qrLinks
+            .map(
+              (q, qi) => `
+            <div class="lm-qr-card">
+              <button type="button" class="lm-qr-img-btn" data-lm-qr="${qi}" title="Bấm để phóng to mã QR">
+                <img src="${q.img}" alt="${escapeHtml(q.title)}" />
+              </button>
+              <div class="lm-qr-meta">
+                <strong>${q.title}</strong>
+                <span>${q.note}</span>
+                <a href="${q.url}" target="_blank" rel="noopener">Mở link tải ↗</a>
+              </div>
+            </div>`
             )
             .join("")}
         </div>`
@@ -2653,6 +2674,7 @@
         <div class="lm-col">
           ${imagesHtml}
           ${diagramHtml}
+          ${qrHtml}
           ${widgetHtml}
         </div>
         <div class="lm-col">
@@ -2673,6 +2695,12 @@
       btn.addEventListener("click", () => {
         const im = item.images[Number(btn.dataset.lmImg)];
         if (im) openLightbox(im.src, `${item.title} — ${im.caption}`);
+      });
+    });
+    lmBodyEl.querySelectorAll("[data-lm-qr]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const q = item.qrLinks[Number(btn.dataset.lmQr)];
+        if (q) openLightbox(q.img, `${q.title} — ${q.url}`);
       });
     });
     const cpBtn = lmBodyEl.querySelector("#btn-lm-copy");
@@ -2852,9 +2880,9 @@
 
   function updateLiveSimTelemetry(tele) {
     if (!tele) return;
-    if (simLeftEl) simLeftEl.textContent = `${tele.leftCm} cm`;
+    if (simLeftEl) simLeftEl.textContent = tele.leftOff ? "TẮT" : `${tele.leftCm} cm`;
     if (simFrontEl) simFrontEl.textContent = `${tele.frontCm} cm`;
-    if (simRightEl) simRightEl.textContent = `${tele.rightCm} cm`;
+    if (simRightEl) simRightEl.textContent = tele.rightOff ? "TẮT" : `${tele.rightCm} cm`;
     if (simStatusEl) simStatusEl.textContent = tele.action || "";
   }
 

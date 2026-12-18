@@ -364,7 +364,7 @@ window.MAZEBOT_WIRES = [
     fromLabel: "Arduino [D3 ~]",
     toLabel: "HC-SR04 Trước [Trig]",
     role: "Kích xung HIGH 10 µs ở chân D3 để phát sóng siêu âm phát hiện tường phía trước.",
-    codeHint: "const int trigtruoc = 3; // Slide 38",
+    codeHint: "const int trigtruoc = 3; // Trig Trước",
     start: { group: "arduino", local: [-0.484, 0.26, -0.66], normal: [0, 1, 0] },
     vias: [[0.74, 1.82, -1.16, 1.25], [-1.72, 1.72, -1.16, 1.05], [-2.55, 1.48, -0.22, 0.72]],
     end: { group: "usFront", local: [0.04, 0.34, -0.045], normal: [0, 1, 0] }
@@ -379,8 +379,8 @@ window.MAZEBOT_WIRES = [
     colorName: "Xanh Teal",
     fromLabel: "HC-SR04 Trước [Echo]",
     toLabel: "Arduino [A0]",
-    role: "Đọc thời gian phản hồi sóng từ chân A0 (sửa bug Slide 38: Echo phải là INPUT!).",
-    codeHint: "pinMode(A0, INPUT); // Sửa lỗi Slide 38",
+    role: "Đọc thời gian phản hồi sóng từ chân A0 (Echo phải là INPUT!).",
+    codeHint: "pinMode(A0, INPUT); // Chân nhận Echo",
     start: { group: "usFront", local: [0.04, 0.34, 0.045], normal: [0, 1, 0] },
     vias: [[-2.55, 1.48, 0.34, 0.72], [-1.72, 1.76, 1.06, 1.05], [0.92, 1.82, 1.06, 1.25]],
     end: { group: "arduino", local: [-0.260, 0.26, 0.66], normal: [0, 1, 0] }

@@ -9,12 +9,12 @@ window.MAZEBOT_DATA = {
       name: "Não bộ: Arduino Uno R3 & IDE",
       shortName: "Arduino Uno R3",
       subtitle: "Tầng 2 phía sau • Vi điều khiển, Pinout & Nạp code",
-      slides: "Slide 4–10, 18–22, 35–36",
+      slides: "",
       color: "#0e7490",
       cameraPose: { pos: [3.7, 3.6, 3.4], target: [1.30, 1.72, 0.0] },
       summary: "Não bộ ở Tầng 2 nhận dữ liệu từ 3 mắt siêu âm (Sense), xử lý thuật toán (Process) và xuất lệnh sang L298N (React).",
       visualGallery: [],
-      wiringDiagramImg: { img: "./assets/slides/uno_pins_3types.png", caption: "3 nhóm chân chính trên Arduino Uno R3 (Slide 18)" },
+      wiringDiagramImg: { img: "./assets/slides/uno_pins_3types.png", caption: "3 nhóm chân chính trên Arduino Uno R3" },
       visualDiagram: `
         <svg viewBox="0 0 320 84" class="blk-diagram-svg" aria-label="Sơ đồ Sense Process React">
           <rect x="6" y="10" width="84" height="46" rx="8" fill="#2d2522" stroke="#cf7b57" stroke-width="1.5"/>
@@ -28,7 +28,7 @@ window.MAZEBOT_DATA = {
           <rect x="232" y="10" width="82" height="46" rx="8" fill="#2d2522" stroke="#cf7b57" stroke-width="1.5"/>
           <text x="273" y="30" fill="#f3e9e1" font-size="11.5" font-weight="700" text-anchor="middle">3. REACT</text>
           <text x="273" y="45" fill="#c5b6ac" font-size="10" text-anchor="middle">L298N → Bánh</text>
-          <text x="160" y="76" fill="currentColor" font-size="10" text-anchor="middle" opacity="0.75">Chu trình Robot tự hành không cần con người (Slide 4)</text>
+          <text x="160" y="76" fill="currentColor" font-size="10" text-anchor="middle" opacity="0.75">Chu trình Robot tự hành không cần con người</text>
         </svg>
       `,
       subparts: [
@@ -83,8 +83,8 @@ window.MAZEBOT_DATA = {
         { tag: "Thực hành", title: "Nháy LED D11 (5 lần)", desc: "for trong setup() + Breadboard 220 Ω." }
       ],
       pitfall: {
-        title: "Đính chính Slide 18",
-        text: "Slide 18 ghi nhầm chân Analog xuất 0–255. Thực tế A0–A5 chỉ <b>đọc</b> 0–1023; chân xuất xung 0–255 là <b>PWM (~)</b> gồm 3, 5, 6, 9, 10, 11."
+        title: "Lưu ý chân Analog & PWM",
+        text: "Chân Analog không xuất được 0–255. Thực tế A0–A5 chỉ <b>đọc</b> 0–1023; chân xuất xung 0–255 là <b>PWM (~)</b> gồm 3, 5, 6, 9, 10, 11."
       },
       wiring: [
         { from: "5V / GND", to: "Breadboard / Cảm biến", note: "Nguồn logic 5V & mass chung" },
@@ -92,7 +92,7 @@ window.MAZEBOT_DATA = {
         { from: "D8, D9, D10, D11", to: "L298N IN1–IN4", note: "Đảo chiều 2 động cơ" },
         { from: "D3/A0, D2/A1, D4/A2", to: "3× HC-SR04", note: "Trig / Echo Trước, Trái, Phải" }
       ],
-      code: `// Bài 1 (Slide 35-36): Nháy LED chân 11 đúng 5 lần
+      code: `// Bài 1: Nháy LED chân 11 đúng 5 lần
 const int LED_PIN = 11;
 
 void setup() {
@@ -111,7 +111,7 @@ void loop() {}`,
           q: "Phím tắt nào trong Arduino IDE dùng để kiểm tra lỗi cú pháp (Verify/Compile) trước khi nạp?",
           options: ["Ctrl + U", "Ctrl + R", "Ctrl + S", "Ctrl + N"],
           answer: 1,
-          explain: "Slide 10: Verify/Compile dùng Ctrl+R; Upload xuống board dùng Ctrl+U."
+          explain: "Verify/Compile dùng Ctrl+R; Upload xuống board dùng Ctrl+U."
         },
         {
           q: "Để chỉnh tốc độ motor bằng analogWrite(pin, 150), ta phải cắm vào chân nào trên Uno R3?",
@@ -123,7 +123,7 @@ void loop() {}`,
           q: "Nếu máy tính không nhận cổng COM của Uno R3 bản phổ thông, cần cài thêm gì?",
           options: ["Driver CH340", "Thư viện Servo", "Python 3", "Driver máy in"],
           answer: 0,
-          explain: "Slide 8: Cài driver CH340 để máy tính nhận chip USB-UART."
+          explain: "Cài driver CH340 để máy tính nhận chip USB-UART."
         }
       ]
     },
@@ -133,12 +133,12 @@ void loop() {}`,
       name: "Mắt thần: 3× Siêu âm HC-SR04",
       shortName: "3× HC-SR04",
       subtitle: "Vành mũi Tầng 1 • Sóng siêu âm 40 kHz Trái – Trước – Phải",
-      slides: "Slide 23–26, 31, 38",
+      slides: "",
       color: "#2563eb",
       cameraPose: { pos: [-6.4, 3.0, 3.8], target: [-3.2, 0.95, 0.0] },
       summary: "3 mắt gắn vành mũi Tầng 1 phát sóng 40 kHz, đo thời gian sóng dội lại để tính khoảng cách tới tường.",
       visualGallery: [],
-      wiringDiagramImg: { img: "./assets/slides/hcsr04_wave.jpg", caption: "Nguyên lý phát sóng siêu âm & thu phản xạ từ vật cản (Slide 23)" },
+      wiringDiagramImg: { img: "./assets/slides/hcsr04_wave.jpg", caption: "Nguyên lý phát sóng siêu âm & thu phản xạ từ vật cản" },
       visualDiagram: `
         <svg viewBox="0 0 320 84" class="blk-diagram-svg" aria-label="Nguyên lý Trig Echo">
           <rect x="6" y="10" width="76" height="46" rx="8" fill="#2563eb"/>
@@ -204,8 +204,8 @@ void loop() {}`,
         { tag: "Hàm pulseIn()", title: "Viết hàm pulseIn() & Timeout", desc: "Timeout 38 ms · Xử lý duration == 0." }
       ],
       pitfall: {
-        title: "Sửa Bug Code Slide 38!",
-        text: "Slide 38 viết nhầm <code>pinMode(echotruoc, OUTPUT);</code>. Chân Echo là chân <b>NHẬN</b> nên bắt buộc sửa thành <code>INPUT</code>."
+        title: "Lưu ý khai báo chân Echo",
+        text: "Tránh viết nhầm <code>pinMode(echotruoc, OUTPUT);</code>. Chân Echo là chân <b>NHẬN</b> nên bắt buộc sửa thành <code>INPUT</code>."
       },
       wiring: [
         { from: "VCC / GND", to: "Breadboard 5V / GND", note: "Nguồn 5V chung mass" },
@@ -238,7 +238,7 @@ long doKhoangCach(int trigPin, int echoPin) {
           q: "Chân Trig của HC-SR04 cần giữ ở mức HIGH trong bao lâu để phát ra chùm 8 xung siêu âm 40 kHz?",
           options: ["10 mili giây (ms)", "10 micro giây (µs)", "1 giây", "500 micro giây (µs)"],
           answer: 1,
-          explain: "Slide 25: Giữ Trig HIGH 10 µs để phát 8 chu kỳ 40 kHz."
+          explain: "Giữ Trig HIGH 10 µs để phát 8 chu kỳ 40 kHz."
         },
         {
           q: "Tại sao công thức tính khoảng cách phải chia 2: duration * 0.0343 / 2?",
@@ -249,10 +249,10 @@ long doKhoangCach(int trigPin, int echoPin) {
             "Vì Arduino chỉ đọc nửa chu kỳ"
           ],
           answer: 1,
-          explain: "Slide 26: Thời gian Echo đo cả lượt đi lẫn lượt về."
+          explain: "Thời gian Echo đo cả lượt đi lẫn lượt về."
         },
         {
-          q: "Trong Slide 38, chân Echo phải được khai báo pinMode() như thế nào cho đúng?",
+          q: "Chân Echo phải được khai báo pinMode() như thế nào cho đúng?",
           options: ["OUTPUT", "INPUT", "PWM", "ANALOG"],
           answer: 1,
           explain: "Echo nhận xung phản hồi từ cảm biến nên phải là INPUT."
@@ -265,12 +265,12 @@ long doKhoangCach(int trigPin, int echoPin) {
       name: "Cơ bắp: Mạch cầu H L298N",
       shortName: "Driver L298N",
       subtitle: "Tầng 1 phía sau • Khuếch đại dòng, Đảo chiều & Ổn áp 5V",
-      slides: "Slide 27–29",
+      slides: "",
       color: "#b91c1c",
       cameraPose: { pos: [4.6, 3.0, 3.6], target: [1.82, 0.88, 0.0] },
       summary: "Lắp ở đuôi Tầng 1, nhận xung điều khiển từ Uno để đóng/ngắt dòng mạnh từ Pin 18650 cho 2 motor.",
       visualGallery: [],
-      wiringDiagramImg: { img: "./assets/slides/l298n_wiring.png", caption: "Sơ đồ tổng thể nối Arduino – Cầu H L298N – Pin – Motor (Slide 29)" },
+      wiringDiagramImg: { img: "./assets/slides/l298n_wiring.png", caption: "Sơ đồ tổng thể nối Arduino – Cầu H L298N – Pin – Motor" },
       visualDiagram: `
         <svg viewBox="0 0 320 84" class="blk-diagram-svg" aria-label="Cầu H L298N">
           <rect x="6" y="10" width="84" height="46" rx="8" fill="#0e7490"/>
@@ -336,8 +336,8 @@ long doKhoangCach(int trigPin, int echoPin) {
         { tag: "Đấu nối", title: "Nối Uno – L298N – 2 Motor", desc: "D5/D6 PWM · D8–D11 · GND chung." }
       ],
       pitfall: {
-        title: "Chuẩn hóa chân với Slide 37–38",
-        text: "Slide 29 nêu ví dụ chân 2–5, nhưng code thực hành Slide 37–38 dùng <code>ENA=5, ENB=6, IN1–4=8, 9, 10, 11</code>."
+        title: "Quy ước sơ đồ chân chuẩn",
+        text: "Code thực hành trên MazeBot quy ước thống nhất <code>ENA=5, ENB=6, IN1–4=8, 9, 10, 11</code>."
       },
       wiring: [
         { from: "12V / GND", to: "Pin 18650 (+)/(-)", note: "Nguồn 7.4V–12V (nối chung GND với Uno)" },
@@ -345,7 +345,7 @@ long doKhoangCach(int trigPin, int echoPin) {
         { from: "ENA, ENB", to: "Arduino D5 (~), D6 (~)", note: "Tháo jumper nhựa trước khi cắm" },
         { from: "IN1, IN2, IN3, IN4", to: "Arduino D8, D9, D10, D11", note: "Điều khiển hướng 2 bánh" }
       ],
-      code: `// Điều khiển L298N chuẩn hóa theo Slide 37
+      code: `// Điều khiển L298N theo sơ đồ chân MazeBot
 const int ENA = 5, ENB = 6;
 const int IN1 = 8, IN2 = 9, IN3 = 10, IN4 = 11;
 
@@ -368,7 +368,7 @@ void setMotor(int speedLeft, int speedRight) {
             "Arduino không có chân 5V"
           ],
           answer: 1,
-          explain: "Slide 27: Chân Arduino chỉ cấp tối đa 40 mA và không thể đảo cực điện."
+          explain: "Chân Arduino chỉ cấp tối đa 40 mA và không thể đảo cực điện."
         },
         {
           q: "Khi IN1 = HIGH và IN2 = LOW, muốn chỉnh tốc độ motor A, ta làm gì với ENA?",
@@ -389,7 +389,7 @@ void setMotor(int speedLeft, int speedRight) {
       name: "Truyền động & Cơ khí 2 Tầng",
       shortName: "Khung & Động cơ",
       subtitle: "2 tầng Mica trong, Cọc đồng, 2 Motor TT, Bánh gai V & Caster",
-      slides: "Slide 15–16, 32–33, 37",
+      slides: "",
       color: "#36628c",
       cameraPose: { pos: [-5.4, 3.8, 5.4], target: [0.0, 0.9, 0.0] },
       summary: "Khung mica 2 tầng cách điện bằng 6 cọc đồng M3, lái vi sai bằng 2 bánh cao su gai V và 1 bánh đa hướng.",
@@ -409,7 +409,7 @@ void setMotor(int speedLeft, int speedRight) {
           <rect x="242" y="8" width="70" height="48" rx="8" fill="#cf7b57"/>
           <text x="277" y="28" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Lùi xe</text>
           <text x="277" y="44" fill="#fef4ec" font-size="10.5" text-anchor="middle">↓L  =  ↓R</text>
-          <text x="160" y="75" fill="currentColor" font-size="10" text-anchor="middle" opacity="0.75">Chênh lệch PWM 2 bánh tạo góc cua mượt trong mê cung (Slide 32–33)</text>
+          <text x="160" y="75" fill="currentColor" font-size="10" text-anchor="middle" opacity="0.75">Chênh lệch PWM 2 bánh tạo góc cua mượt trong mê cung</text>
         </svg>
       `,
       subparts: [
@@ -469,7 +469,7 @@ void setMotor(int speedLeft, int speedRight) {
         { from: "Motor Phải", to: "L298N OUT3, OUT4", note: "Kiểm tra cùng tiến khi chạy tien()" },
         { from: "Cọc đồng M3", to: "6 vị trí giữa 2 tầng", note: "Chịu lực & nâng tầng Arduino" }
       ],
-      code: `// Bộ hàm di chuyển cơ bản (mở rộng từ Slide 37)
+      code: `// Bộ hàm di chuyển cơ bản
 const int ENA = 5, ENB = 6, IN1 = 8, IN2 = 9, IN3 = 10, IN4 = 11;
 
 void tien(int v = 150) {
@@ -497,7 +497,7 @@ void rePhai(int v = 140) {
             "Phát sóng siêu âm"
           ],
           answer: 2,
-          explain: "Slide 16: Hai bánh cao su tạo lực kéo, còn bánh đa hướng giữ thăng bằng và xoay tự do."
+          explain: "Hai bánh cao su tạo lực kéo, còn bánh đa hướng giữ thăng bằng và xoay tự do."
         },
         {
           q: "Khi nạp code tien(), nếu bánh trái quay tiến còn bánh phải quay lùi, cách xử lý nhanh nhất là gì?",
@@ -518,7 +518,7 @@ void rePhai(int v = 140) {
       name: "Nguồn Pin 18650 & Đấu nối",
       shortName: "Pin & Đấu nối",
       subtitle: "Pin 18650 (Tầng 1) + Breadboard 400 lỗ (Tầng 2) + Jumper",
-      slides: "Slide 15, 29",
+      slides: "",
       color: "#ab3f35",
       cameraPose: { pos: [-3.5, 3.3, 3.6], target: [-0.95, 1.15, 0.0] },
       summary: "2 cell Pin 18650 (7.4V) nằm ở Tầng 1 nuôi L298N, chia 5V & chung GND lên Breadboard Tầng 2 qua khe dây.",
@@ -625,7 +625,7 @@ void rePhai(int v = 140) {
             "Chân nối USB"
           ],
           answer: 1,
-          explain: "Slide 29: Đầu ra 5V ổn áp từ 78M05 dùng nuôi Arduino."
+          explain: "Đầu ra 5V ổn áp từ 78M05 dùng nuôi Arduino."
         }
       ]
     },
@@ -635,12 +635,12 @@ void rePhai(int v = 140) {
       name: "Thuật toán Mê cung & BTVN",
       shortName: "Mê cung & BTVN",
       subtitle: "Bài toán Maze Runner, Bám tường & 3 Bài tập về nhà",
-      slides: "Slide 11–14, 30, 33, 39",
+      slides: "",
       color: "#64539f",
       cameraPose: { pos: [-6.5, 5.8, 6.2], target: [-0.8, 0.9, -0.3] },
       summary: "Robot dùng 3 mắt đo tường Trái – Trước – Phải và áp dụng thuật toán Bám tường để về đích.",
       visualGallery: [],
-      wiringDiagramImg: { img: "./assets/slides/wall_follow.jpg", caption: "Nguyên lý bám tường: cân chỉnh tốc độ 2 bánh giữ cự ly an toàn (Slide 30)" },
+      wiringDiagramImg: { img: "./assets/slides/wall_follow.jpg", caption: "Nguyên lý bám tường: cân chỉnh tốc độ 2 bánh giữ cự ly an toàn" },
       visualDiagram: `
         <svg viewBox="0 0 320 84" class="blk-diagram-svg" aria-label="Lưu đồ bám tường trái">
           <rect x="6" y="8" width="90" height="46" rx="8" fill="#3c7440"/>
@@ -652,7 +652,7 @@ void rePhai(int v = 140) {
           <rect x="216" y="8" width="98" height="46" rx="8" fill="#2d2522"/>
           <text x="265" y="27" fill="#f3e9e1" font-size="10.5" font-weight="700" text-anchor="middle">Còn lại → Đi thẳng</text>
           <text x="265" y="42" fill="#ecc77f" font-size="10" text-anchor="middle">Giữ ~12 cm tường</text>
-          <text x="160" y="75" fill="currentColor" font-size="10" text-anchor="middle" opacity="0.75">Quy tắc Bám tường Trái giải mọi mê cung liên thông (Slide 30)</text>
+          <text x="160" y="75" fill="currentColor" font-size="10" text-anchor="middle" opacity="0.75">Quy tắc Bám tường Trái giải mọi mê cung liên thông</text>
         </svg>
       `,
       subparts: [
@@ -689,7 +689,7 @@ void rePhai(int v = 140) {
         {
           id: "maze_brain",
           num: 4,
-          name: "Bộ não & 3 BTVN (Slide 39)",
+          name: "Bộ não & 3 BTVN",
           badge: "Hoàn thiện",
           photo: "./assets/slides/maze_map.png",
           pos3d: [1.30, 1.82, 0.0],
@@ -732,7 +732,7 @@ void chayMeCung() {
 }`,
       quiz: [
         {
-          q: "Theo Slide 30, cốt lõi của thuật toán bám tường là gì?",
+          q: "Cốt lõi của thuật toán bám tường là gì?",
           options: [
             "Cho xe chạy tốc độ tối đa 255 liên tục",
             "Quy định khoảng cách mong muốn với tường và chỉnh tốc độ 2 động cơ để đạt khoảng cách đó nhanh nhất",
@@ -740,7 +740,7 @@ void chayMeCung() {
             "Tắt động cơ khi gặp tường"
           ],
           answer: 1,
-          explain: "Slide 30: Giữ khoảng cách mong muốn bằng cách điều chỉnh tốc độ 2 động cơ."
+          explain: "Giữ khoảng cách mong muốn bằng cách điều chỉnh tốc độ 2 động cơ."
         },
         {
           q: "Trong chiến lược Bám tường Trái, nếu Trái báo trống và Trước cũng trống, robot ưu tiên làm gì?",

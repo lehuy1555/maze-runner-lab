@@ -3,7 +3,7 @@ window.MAZEBOT_LESSONS = {
     cards: [
       {
         tag: "Phần cứng",
-        slides: "Slide 5",
+        slides: "",
         title: "Board Arduino Uno R3",
         diagram: "uno_arch",
         images: [
@@ -29,7 +29,7 @@ window.MAZEBOT_LESSONS = {
       },
       {
         tag: "Pinout",
-        slides: "Slide 18",
+        slides: "",
         title: "Sơ đồ chân Uno R3",
         largeImage: true,
         images: [
@@ -52,13 +52,13 @@ window.MAZEBOT_LESSONS = {
           ]
         },
         callout: {
-          title: "Đính chính Slide 18",
+          title: "Lưu ý chân Analog & PWM",
           text: "Chân Analog A0–A5 chỉ <b>đọc</b> (0–1023). Muốn xuất 0–255 phải dùng chân <b>PWM (~)</b>: 3, 5, 6, 9, 10, 11."
         }
       },
       {
         tag: "IDE & Nạp",
-        slides: "Slide 7–10",
+        slides: "",
         title: "4 bước nạp code Arduino IDE",
         diagram: "ide_upload",
         images: [
@@ -83,13 +83,28 @@ window.MAZEBOT_LESSONS = {
         callout: {
           title: "An toàn nguồn khi nạp",
           text: "Tắt công tắc pin 18650 khi cắm USB-B để tránh dòng motor dội ngược cổng USB."
-        }
+        },
+        qrLinks: [
+          {
+            img: "./assets/slides/qr_arduino_ide.png",
+            title: "Tải Arduino IDE 2.x",
+            url: "https://www.arduino.cc/en/software",
+            note: "Chọn đúng bản Windows / macOS"
+          },
+          {
+            img: "./assets/slides/qr_ch340_driver.png",
+            title: "Tải Driver CH340",
+            url: "https://sparks.gogo.co.nz/ch340.html",
+            note: "Bắt buộc để nhận cổng COM"
+          }
+        ]
       },
       {
         tag: "Cấu trúc",
-        slides: "Slide 10–14, 35",
+        slides: "",
         title: "Cấu trúc 1 chương trình Arduino",
         diagram: "arduino_flow",
+        largeImage: true,
         images: [
           { src: "./assets/slides/ide_ui.png", caption: "2 hàm bắt buộc: setup() và loop()" }
         ],
@@ -138,7 +153,7 @@ void motorLeft(int a, int b, int pwm) {
       },
       {
         tag: "Tín hiệu",
-        slides: "Slide 18–22",
+        slides: "",
         title: "Digital · Analog · PWM (~)",
         widget: "signals",
         images: [
@@ -167,7 +182,7 @@ analogWrite(5, 255); // 100% -> 5.0V (Tối đa)`
       },
       {
         tag: "Breadboard",
-        slides: "Slide 33–35",
+        slides: "",
         title: "Breadboard & Cấu trúc bên trong",
         widget: "breadboard_xray",
         images: [
@@ -196,7 +211,7 @@ analogWrite(5, 255); // 100% -> 5.0V (Tối đa)`
       },
       {
         tag: "Thực hành",
-        slides: "Slide 35–36",
+        slides: "",
         title: "Bài tập 1: Nháy LED D11 đúng 5 lần",
         widget: "led_breadboard",
         images: [
@@ -231,7 +246,7 @@ void loop() {}`,
     cards: [
       {
         tag: "Cấu tạo",
-        slides: "Slide 23–24",
+        slides: "",
         title: "4 chân & Thông số HC-SR04",
         images: [
           { src: "./assets/slides/hcsr04_pins.jpg", caption: "Thứ tự chân VCC – Trig – Echo – GND" },
@@ -255,7 +270,7 @@ void loop() {}`,
       },
       {
         tag: "Nguyên lý",
-        slides: "Slide 23–25",
+        slides: "",
         title: "Phát chùm 8 xung 40 kHz",
         widget: "ultrasonic",
         images: [
@@ -272,7 +287,7 @@ void loop() {}`,
       },
       {
         tag: "Công thức",
-        slides: "Slide 26, 38",
+        slides: "",
         title: "Tính khoảng cách (Ví dụ 20 cm)",
         widget: "ultrasonic",
         images: [
@@ -290,18 +305,18 @@ void loop() {}`,
           rows: [
             ["10 cm", "~583 µs", "10.0 cm"],
             ["15 cm (Ngưỡng rẽ)", "~875 µs", "15.0 cm"],
-            ["20 cm (Slide 26)", "~1166 µs", "20.0 cm"],
+            ["20 cm (chuẩn)", "~1166 µs", "20.0 cm"],
             ["> 400 cm", "0 (Timeout)", "Ngoài tầm đo"]
           ]
         },
         callout: {
-          title: "Sửa Bug Slide 38!",
-          text: "Chân <b>Echo</b> là chân NHẬN nên bắt buộc khai báo <code>pinMode(echo, INPUT);</code> (Slide 38 ghi nhầm OUTPUT)."
+          title: "Lưu ý khai báo chân Echo",
+          text: "Chân <b>Echo</b> là chân NHẬN nên bắt buộc khai báo <code>pinMode(echo, INPUT);</code> (tránh khai báo nhầm OUTPUT)."
         }
       },
       {
         tag: "Hàm pulseIn()",
-        slides: "Slide 25–26, 38",
+        slides: "",
         title: "Viết hàm pulseIn() & Timeout",
         diagram: "pulsein_timing",
         widget: "ultrasonic",
@@ -346,7 +361,7 @@ void loop() {}`,
     cards: [
       {
         tag: "Vai trò",
-        slides: "Slide 27–28",
+        slides: "",
         title: "Vì sao cần Cầu H L298N?",
         widget: "hbridge",
         images: [
@@ -362,7 +377,7 @@ void loop() {}`,
       },
       {
         tag: "Chân cắm",
-        slides: "Slide 28–29",
+        slides: "",
         title: "Cọc OUT1–4 & 6 chân logic",
         widget: "hbridge",
         images: [
@@ -378,7 +393,7 @@ void loop() {}`,
       },
       {
         tag: "Bảng chân lý",
-        slides: "Slide 29, 37",
+        slides: "",
         title: "Tiến · Lùi · Phanh · PWM",
         widget: "hbridge",
         images: [
@@ -405,7 +420,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
       },
       {
         tag: "Đấu nối",
-        slides: "Slide 29, 37",
+        slides: "",
         title: "Nối Uno – L298N – 2 Motor",
         widget: "hbridge",
         images: [
@@ -427,7 +442,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
     cards: [
       {
         tag: "2 Tầng",
-        slides: "Slide 15",
+        slides: "",
         title: "Cấu trúc khung 2 tầng",
         images: [
           { src: "./assets/slides/car_cad.png", caption: "Bản vẽ CAD phân tầng T1 (nặng) & T2 (logic)" }
@@ -442,7 +457,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
       },
       {
         tag: "Khung xe",
-        slides: "Slide 15–16",
+        slides: "",
         title: "Mica & Cọc đồng M3",
         images: [
           { src: "./assets/slides/chassis_newe.jpg", caption: "Tấm Mica cắt laser & bộ trụ đồng M3" }
@@ -457,7 +472,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
       },
       {
         tag: "Động cơ",
-        slides: "Slide 16",
+        slides: "",
         title: "Motor DC giảm tốc TT",
         images: [
           { src: "./assets/slides/tt_motor.jpg", caption: "Động cơ vàng TT tỉ số truyền 1:48" }
@@ -472,7 +487,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
       },
       {
         tag: "Di chuyển",
-        slides: "Slide 16, 33",
+        slides: "",
         title: "Bánh xe & Lái vi sai",
         images: [
           { src: "./assets/slides/wheel_yellow.jpg", caption: "2 bánh gai chủ động + bánh caster đa hướng" }
@@ -493,7 +508,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
     cards: [
       {
         tag: "Luồng điện",
-        slides: "Slide 15, 29",
+        slides: "",
         title: "1 Pin nuôi cả Motor & Uno",
         diagram: "power_tree",
         widget: "power",
@@ -510,7 +525,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
       },
       {
         tag: "Bắt buộc",
-        slides: "Slide 29",
+        slides: "",
         title: "Quy tắc nối chung Mass (GND)",
         widget: "power",
         images: [
@@ -526,7 +541,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
       },
       {
         tag: "Chia nguồn",
-        slides: "Slide 15",
+        slides: "",
         title: "Breadboard 400 lỗ",
         images: [
           { src: "./assets/slides/breadboard.jpg", caption: "Thanh (+) đỏ và (−) xanh chạy dọc 2 mép" }
@@ -541,7 +556,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
       },
       {
         tag: "Dây cắm",
-        slides: "Slide 15, 29",
+        slides: "",
         title: "Quy ước màu dây Jumper",
         images: [
           { src: "./assets/slides/jumpers.jpg", caption: "Dây Dupont Đực-Đực, Đực-Cái, Cái-Cái" }
@@ -562,7 +577,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
     cards: [
       {
         tag: "Sân đấu",
-        slides: "Slide 12–13, 30",
+        slides: "",
         title: "Bản đồ & Xe thực tế",
         images: [
           { src: "./assets/slides/maze_map.png", caption: "Sa bàn chữ U & hành lang cho BTVN" },
@@ -578,7 +593,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
       },
       {
         tag: "BTVN 1",
-        slides: "Slide 39",
+        slides: "",
         title: "Code đọc 3 cảm biến",
         images: [
           { src: "./assets/slides/car_real_maze.jpg", caption: "Kiểm tra số đo L / F / R trên Serial Monitor" }
@@ -600,7 +615,7 @@ delay(30);`
       },
       {
         tag: "Thuật toán",
-        slides: "Slide 30–31, 39",
+        slides: "",
         title: "Bám tường & Khám phá mù",
         diagram: "maze_algo",
         widget: "maze",
@@ -626,7 +641,7 @@ delay(30);`
       },
       {
         tag: "Thi đấu",
-        slides: "Slide 14, 39",
+        slides: "",
         title: "Luật đua Maze Runner",
         images: [
           { src: "./assets/slides/arena_comp.png", caption: "Đấu trường thực tế cuộc thi Maze Runner" }
