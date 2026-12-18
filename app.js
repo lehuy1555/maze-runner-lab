@@ -2823,12 +2823,12 @@
         ? `<span>■ Thoát Giả lập 3D</span><small>Quay về chế độ giải phẫu</small>`
         : `<span>▶ Giả lập Xe 3D</span><small>Sa bàn Mê cung &amp; Cài đặt</small>`;
     }
-    if (simSubtabsEl) simSubtabsEl.hidden = liveSimModeUi !== "auto";
-    if (simTabCtrlEl) simTabCtrlEl.hidden = liveSimModeUi !== "auto" || liveSimTabUi !== "ctrl";
-    if (simTabAdvEl) simTabAdvEl.hidden = liveSimModeUi !== "auto" || liveSimTabUi !== "adv";
-    if (liveSimRulesEl) liveSimRulesEl.hidden = liveSimModeUi !== "auto";
-    if (simSensorCfgPanelEl) simSensorCfgPanelEl.hidden = liveSimModeUi !== "auto";
-    if (simAntiStuckSecEl) simAntiStuckSecEl.hidden = liveSimModeUi !== "auto";
+    if (simSubtabsEl) simSubtabsEl.hidden = false;
+    if (simTabCtrlEl) simTabCtrlEl.hidden = liveSimTabUi !== "ctrl";
+    if (simTabAdvEl) simTabAdvEl.hidden = liveSimTabUi !== "adv";
+    if (liveSimRulesEl) liveSimRulesEl.hidden = false;
+    if (simSensorCfgPanelEl) simSensorCfgPanelEl.hidden = false;
+    if (simAntiStuckSecEl) simAntiStuckSecEl.hidden = false;
     if (liveSimDpadEl) liveSimDpadEl.hidden = liveSimModeUi !== "manual";
     if (simAntiStuckBtnEl) {
       simAntiStuckBtnEl.classList.toggle("is-active", liveAntiStuckUi);
