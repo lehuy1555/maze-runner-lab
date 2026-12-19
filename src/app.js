@@ -104,6 +104,18 @@
   const searchInputEl = document.getElementById("search-input");
   const searchResultsEl = document.getElementById("search-results");
 
+  function trackClarity(eventName, tags) {
+    if (typeof window.clarity !== "function") return;
+    try {
+      if (tags) {
+        Object.entries(tags).forEach(([k, v]) => {
+          if (v !== undefined && v !== null) window.clarity("set", k, String(v));
+        });
+      }
+      if (eventName) window.clarity("event", eventName);
+    } catch (_) {}
+  }
+
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -693,6 +705,8 @@
       btn.addEventListener("click", () => {
         const qIdx = Number(btn.dataset.qidx);
         const oIdx = Number(btn.dataset.oidx);
+        const isCorrect = mod.quiz[qIdx] && oIdx === mod.quiz[qIdx].answer;
+        trackClarity("quiz_answer", { module: mod.id, correct: isCorrect ? "yes" : "no" });
         if (!progress.quizAnswers[mod.id]) progress.quizAnswers[mod.id] = {};
         progress.quizAnswers[mod.id][qIdx] = oIdx;
 
@@ -772,6 +786,7 @@
     openAccordionId = modId;
     activeStep = stepId || "theory";
     markStepVisited(activeModuleId, activeStep);
+    trackClarity("view_module_step", { module: activeModuleId, step: activeStep });
 
     const mod = getModule(activeModuleId);
     if (modChanged) {
@@ -2726,6 +2741,7 @@
     renderLessonModalItem();
     lessonModalEl.classList.add("is-open");
     lessonModalEl.setAttribute("aria-hidden", "false");
+    trackClarity("open_lesson", { module: modId, lesson: (lessonDeck[lessonDeckIdx] && lessonDeck[lessonDeckIdx].title) || "" });
   }
 
   function closeLessonModal() {
@@ -2895,6 +2911,7 @@
       window.CarStage.setLiveSimMode(liveSimModeUi, { rule: liveSimRuleUi, antiStuck: liveAntiStuckUi });
     }
     syncLiveSimHud();
+    trackClarity("start_live_sim", { sim_mode: liveSimModeUi, sim_rule: liveSimRuleUi });
   }
 
   function stopLiveSim() {
@@ -2905,6 +2922,7 @@
       window.CarStage.setLiveSimMode("off");
     }
     syncLiveSimHud();
+    trackClarity("start_live_sim", { sim_mode: liveSimModeUi, sim_rule: liveSimRuleUi });
   }
 
   function updateManualDriveFromKeys() {
@@ -2932,6 +2950,7 @@
           window.CarStage.setLiveSimMode(liveSimModeUi, { rule: liveSimRuleUi });
         }
         syncLiveSimHud();
+        trackClarity("sim_mode_change", { sim_mode: liveSimModeUi });
       });
     });
     liveSimHudEl.querySelectorAll("[data-sim-tab]").forEach((btn) => {
@@ -2947,6 +2966,7 @@
           window.CarStage.setLiveSimMode(liveSimModeUi, { rule: liveSimRuleUi });
         }
         syncLiveSimHud();
+        trackClarity("sim_rule_change", { sim_rule: liveSimRuleUi });
       });
     });
     const simResetBtn = document.getElementById("btn-sim-reset");
