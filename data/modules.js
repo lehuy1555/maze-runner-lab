@@ -586,7 +586,7 @@ void rePhai(int v = 140) {
       visualCards: [
         { tag: "Luồng điện", title: "1 Pin nuôi cả Motor & Uno", desc: "Pin 7.4V → L298N → 78M05 ra 5V." },
         { tag: "Bắt buộc", title: "Quy tắc nối chung Mass (GND)", desc: "Pin (−) = L298N GND = Uno GND." },
-        { tag: "Chia nguồn", title: "Breadboard 400 lỗ", desc: "Chia đều 5V & GND cho 3× HC-SR04." },
+        { tag: "Thực chiến", title: "Sụt áp L298N & Bắt bệnh xe", desc: "Sụt ~2V qua cầu H · Chống reset Uno · 5 lỗi hay gặp." },
         { tag: "Dây cắm", title: "Quy ước màu dây Jumper", desc: "Đỏ (+) · Đen (−) · Màu tín hiệu." }
       ],
       pitfall: {
@@ -701,6 +701,7 @@ void rePhai(int v = 140) {
         { tag: "Sân đấu", title: "Bản đồ & Xe thực tế", desc: "Hành lang gỗ · Cua 90° · Đích." },
         { tag: "BTVN 1", title: "Code đọc 3 cảm biến", desc: "In L / F / R ra Serial Monitor." },
         { tag: "Thuật toán", title: "Bám tường & Khám phá mù", desc: "Wall-Follow vs Frontier SLAM." },
+        { tag: "3 BTVN", title: "Lưu đồ & Tổng hợp 3 BTVN", desc: "Yêu cầu nộp Code · Video chạy song song · File Docs." },
         { tag: "Thi đấu", title: "Luật đua Maze Runner", desc: "Nhanh nhất & không đụng tường." }
       ],
       pitfall: {

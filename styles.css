@@ -2979,6 +2979,78 @@ html, body {
   overflow-x: auto;
 }
 
+.lm-code-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lm-code-tab {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d6c9bf;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.lm-code-tab:hover {
+  border-color: #f3b98f;
+}
+
+.lm-code-tab.is-active {
+  background: #cf7b57;
+  border-color: #cf7b57;
+  color: #ffffff;
+}
+
+.lm-code-note {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: #f3c8a5;
+  background: rgba(207, 123, 87, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  line-height: 1.35;
+}
+
+.diff-svg,
+.pdrop-svg {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--card-line);
+  background: #1e1917;
+  display: block;
+}
+
+.pdrop-load-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.pdrop-load-btn {
+  border: 1px solid var(--card-line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pdrop-load-btn.is-active {
+  background: #cf7b57;
+  border-color: #b8623e;
+  color: #ffffff;
+}
+
 .lm-callout {
   padding: 10px 12px;
   border-radius: 10px;
