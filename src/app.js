@@ -74,6 +74,7 @@
   const lmTagEl = document.getElementById("lm-tag");
   const lmSlidesEl = document.getElementById("lm-slides");
   const lmTitleEl = document.getElementById("lm-title");
+  const lmTopicsEl = document.getElementById("lm-topics");
   const lmBodyEl = document.getElementById("lm-body");
   const lmCounterEl = document.getElementById("lm-counter");
   const btnLmPrevEl = document.getElementById("btn-lm-prev");
@@ -557,8 +558,21 @@
             </div>`
           : "";
 
+      const overviewHtml =
+        Array.isArray(mod.overviewPoints) && mod.overviewPoints.length
+          ? `<div class="mod-overview-box">
+              <div class="mod-overview-box__title">Tóm tắt cốt lõi cần nắm</div>
+              <ul class="mod-overview-list">${mod.overviewPoints.map((pt) => `<li>${pt}</li>`).join("")}</ul>
+            </div>`
+          : "";
+      const galleryHeadHtml = cards.length
+        ? `<div class="gallery-section-head"><span>Bài giảng chuyên sâu (${cards.length} chủ đề)</span><small>Bấm thẻ để mở trang học</small></div>`
+        : "";
+
       stepBodyEl.innerHTML = `
         ${mod.visualDiagram ? `<div class="blk-diagram">${mod.visualDiagram}</div>` : ""}
+        ${overviewHtml}
+        ${galleryHeadHtml}
         ${unifiedGridHtml}
         ${
           subparts.length
@@ -911,16 +925,30 @@
     const q = query.trim().toLowerCase();
     const items = [];
     DATA.modules.forEach((m) => {
+      const lessonHay = (LESSONS[m.id] && Array.isArray(LESSONS[m.id].cards))
+        ? LESSONS[m.id].cards
+            .map((c) => [
+              c.title || "",
+              c.tag || "",
+              c.analogy || "",
+              (c.bullets || []).join(" "),
+              c.deepDive ? `${c.deepDive.title || ""} ${(c.deepDive.steps || []).map((s) => `${s.head} ${s.body}`).join(" ")}` : "",
+              (c.codeExplain || []).map((ce) => `${ce.code} ${ce.desc}`).join(" ")
+            ].join(" "))
+            .join(" ")
+        : "";
       const hay = [
         m.name,
         m.shortName,
         m.subtitle,
         m.summary,
+        (m.overviewPoints || []).join(" "),
         m.code,
         (m.subparts || []).map((s) => s.name + " " + s.shortDesc).join(" "),
         (m.visualCards || []).map((c) => c.title + " " + c.desc).join(" "),
         (m.visualGallery || []).map((g) => g.title + " " + g.caption).join(" "),
-        m.pitfall ? m.pitfall.title + " " + m.pitfall.text : ""
+        m.pitfall ? m.pitfall.title + " " + m.pitfall.text : "",
+        lessonHay
       ]
         .join(" ")
         .toLowerCase();
@@ -2851,6 +2879,226 @@
           <text x="315" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Không biết trước đích</text>
           <text x="315" y="88" fill="#38bdf8" font-size="8" text-anchor="middle">Quét biên chưa mở</text>
         </svg>`
+      },
+      serial_debug_flow: {
+        cap: "Luồng dữ liệu chẩn đoán từ Arduino Uno lên Serial Monitor (9600 baud)",
+        svg: `<svg viewBox="0 0 380 124" aria-label="Luồng dữ liệu Serial Monitor Debug">
+          <defs><marker id="arw-sd" markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3.25" orient="auto"><path d="M0,0 L6.5,3.25 L0,6.5 z" fill="#38bdf8"/></marker></defs>
+          <rect x="8" y="20" width="90" height="58" rx="8" fill="#1e3a4c" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="53" y="41" fill="#e0f2fe" font-size="9.2" font-weight="800" text-anchor="middle">ATmega328P</text>
+          <text x="53" y="56" fill="#bae6fd" font-size="7.8" text-anchor="middle">Serial.print()</text>
+          <text x="53" y="69" fill="#7dd3fc" font-size="7.4" text-anchor="middle">Chân D1 (TX)</text>
+          <line x1="98" y1="49" x2="116" y2="49" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arw-sd)"/>
+          <rect x="118" y="20" width="84" height="58" rx="8" fill="#312724" stroke="#facc15" stroke-width="1.4"/>
+          <text x="160" y="41" fill="#fde047" font-size="9" font-weight="800" text-anchor="middle">CH340</text>
+          <text x="160" y="56" fill="#e2e8f0" font-size="7.8" text-anchor="middle">USB-UART</text>
+          <text x="160" y="69" fill="#cbd5e1" font-size="7.4" text-anchor="middle">9600 baud</text>
+          <line x1="202" y1="49" x2="220" y2="49" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arw-sd)"/>
+          <rect x="222" y="14" width="150" height="70" rx="8" fill="#111827" stroke="#4ade80" stroke-width="1.5"/>
+          <text x="297" y="30" fill="#86efac" font-size="8.4" font-weight="800" text-anchor="middle">Serial Monitor (Ctrl+Shift+M)</text>
+          <text x="234" y="47" fill="#e2e8f0" font-size="7.8" font-family="monospace">L:12.4 | F:46.0 | R:13.1</text>
+          <text x="234" y="60" fill="#fcd34d" font-size="7.6" font-family="monospace">-> DI THANG (PWM 150)</text>
+          <text x="234" y="74" fill="#94a3b8" font-size="7.2" font-family="monospace">L:31.2 | F:38.5 -> RE TRAI</text>
+          <text x="190" y="109" fill="#cbd5e1" font-size="8" text-anchor="middle">Khớp đúng 9600 baud trên code &amp; màn hình để không bị chữ lạ</text>
+        </svg>`
+      },
+      hcsr04_anatomy: {
+        cap: "Giải phẫu mặt cắt & vùng đo chuẩn theo Datasheet HC-SR04",
+        svg: `<svg viewBox="0 0 380 128" aria-label="Giải phẫu và vùng đo HC-SR04">
+          <rect x="10" y="24" width="44" height="76" rx="6" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.4"/>
+          <circle cx="32" cy="44" r="11" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+          <text x="32" y="47" fill="#0f172a" font-size="8.5" font-weight="900" text-anchor="middle">T</text>
+          <circle cx="32" cy="80" r="11" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+          <text x="32" y="83" fill="#0f172a" font-size="8.5" font-weight="900" text-anchor="middle">R</text>
+          <rect x="56" y="28" width="28" height="68" rx="4" fill="#7f1d1d" fill-opacity="0.72" stroke="#f87171" stroke-width="1.1"/>
+          <text x="70" y="59" fill="#fecaca" font-size="6.8" font-weight="800" text-anchor="middle">MÙ</text>
+          <text x="70" y="70" fill="#fca5a5" font-size="6.4" text-anchor="middle">&lt;2cm</text>
+          <polygon points="84,56 300,18 300,106 84,68" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <text x="192" y="52" fill="#e0f2fe" font-size="9.5" font-weight="800" text-anchor="middle">Vùng đo chuẩn: 2 – 400 cm</text>
+          <text x="192" y="68" fill="#7dd3fc" font-size="8.2" text-anchor="middle">Sóng 40 kHz · Góc nón ~15°</text>
+          <text x="192" y="82" fill="#bae6fd" font-size="7.6" text-anchor="middle">VCC 5V · Trig (OUT) · Echo (IN) · GND</text>
+          <rect x="304" y="24" width="66" height="76" rx="6" fill="#423215" stroke="#facc15" stroke-width="1.3"/>
+          <text x="337" y="54" fill="#fde047" font-size="8" font-weight="800" text-anchor="middle">&gt; 400 cm</text>
+          <text x="337" y="68" fill="#fef08a" font-size="7.1" text-anchor="middle">Timeout 38ms</text>
+          <text x="337" y="81" fill="#fbbf24" font-size="7.1" text-anchor="middle">Trả về 0</text>
+          <text x="190" y="118" fill="#cbd5e1" font-size="7.8" text-anchor="middle">T phát 8 xung áp điện → gặp vách phẳng dội lại vào R</text>
+        </svg>`
+      },
+      sensor_3array: {
+        cap: "Bố trí 3 mắt ±42° trên mũi xe & quy tắc phát tuần tự cách 30 ms",
+        svg: `<svg viewBox="0 0 380 144" aria-label="Bố trí 3 cảm biến HC-SR04 chống nhiễu chéo">
+          <polygon points="190,62 190,10 220,10 190,62" fill="#38bdf8" fill-opacity="0"/>
+          <!-- Left cone (-42 deg) -->
+          <polygon points="154,78 52,18 96,10" fill="#4ade80" fill-opacity="0.2" stroke="#4ade80" stroke-width="1.2"/>
+          <text x="86" y="48" fill="#86efac" font-size="8.2" font-weight="800" text-anchor="middle">Trái (−42°)</text>
+          <text x="86" y="60" fill="#dcfce7" font-size="7.3" text-anchor="middle">D2 / A1 · #1</text>
+          <!-- Front cone (0 deg) -->
+          <polygon points="190,68 164,8 216,8" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="1.2"/>
+          <text x="190" y="25" fill="#7dd3fc" font-size="8.2" font-weight="800" text-anchor="middle">Trước (0°)</text>
+          <text x="190" y="37" fill="#e0f2fe" font-size="7.3" text-anchor="middle">D3 / A0 · #2</text>
+          <!-- Right cone (+42 deg) -->
+          <polygon points="226,78 328,18 284,10" fill="#f97316" fill-opacity="0.2" stroke="#f97316" stroke-width="1.2"/>
+          <text x="294" y="48" fill="#fdba74" font-size="8.2" font-weight="800" text-anchor="middle">Phải (+42°)</text>
+          <text x="294" y="60" fill="#fed7aa" font-size="7.3" text-anchor="middle">D4 / A2 · #3</text>
+          <!-- Car body -->
+          <rect x="148" y="68" width="84" height="52" rx="14" fill="#2c2522" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="190" y="97" fill="#f3e9e1" font-size="8.6" font-weight="800" text-anchor="middle">MŨI XE</text>
+          <rect x="136" y="84" width="10" height="24" rx="3" fill="#18181b" stroke="#facc15" stroke-width="1.2"/>
+          <rect x="234" y="84" width="10" height="24" rx="3" fill="#18181b" stroke="#facc15" stroke-width="1.2"/>
+          <text x="190" y="136" fill="#fde68a" font-size="8" font-weight="700" text-anchor="middle">Đo lần lượt #1 → delay(30) → #2 → delay(30) → #3 (tránh nhiễu chéo)</text>
+        </svg>`
+      },
+      hbridge_4switches: {
+        cap: "Cơ chế đảo chiều dòng điện qua 4 khóa bán dẫn (S1–S4) trong Cầu H",
+        svg: `<svg viewBox="0 0 380 132" aria-label="Nguyên lý 4 khóa Cầu H L298N">
+          <!-- Left: Forward -->
+          <rect x="8" y="8" width="176" height="114" rx="8" fill="#1b2c21" stroke="#4ade80" stroke-width="1.4"/>
+          <text x="96" y="25" fill="#86efac" font-size="8.8" font-weight="800" text-anchor="middle">IN=(1,0): QUAY TIẾN (S1+S4)</text>
+          <line x1="56" y1="36" x2="136" y2="36" stroke="#ef4444" stroke-width="2"/>
+          <text x="96" y="33" fill="#fca5a5" font-size="6.8" text-anchor="middle">+7.4V</text>
+          <line x1="56" y1="36" x2="56" y2="66" stroke="#4ade80" stroke-width="2.4"/>
+          <circle cx="56" cy="51" r="6" fill="#22c55e"/><text x="41" y="54" fill="#86efac" font-size="7" font-weight="700">S1</text>
+          <rect x="74" y="54" width="44" height="24" rx="5" fill="#0f172a" stroke="#facc15" stroke-width="1.3"/>
+          <text x="96" y="69" fill="#fde047" font-size="8" font-weight="800" text-anchor="middle">M →</text>
+          <line x1="56" y1="66" x2="74" y2="66" stroke="#4ade80" stroke-width="2.4"/>
+          <line x1="118" y1="66" x2="136" y2="66" stroke="#4ade80" stroke-width="2.4"/>
+          <line x1="136" y1="66" x2="136" y2="96" stroke="#4ade80" stroke-width="2.4"/>
+          <circle cx="136" cy="81" r="6" fill="#22c55e"/><text x="150" y="84" fill="#86efac" font-size="7" font-weight="700">S4</text>
+          <line x1="56" y1="96" x2="136" y2="96" stroke="#94a3b8" stroke-width="2"/>
+          <text x="96" y="109" fill="#cbd5e1" font-size="7.2" text-anchor="middle">GND · Dòng chảy Trái → Phải</text>
+          <!-- Right: Reverse -->
+          <rect x="196" y="8" width="176" height="114" rx="8" fill="#311d1d" stroke="#f87171" stroke-width="1.4"/>
+          <text x="284" y="25" fill="#fca5a5" font-size="8.8" font-weight="800" text-anchor="middle">IN=(0,1): QUAY LÙI (S2+S3)</text>
+          <line x1="244" y1="36" x2="324" y2="36" stroke="#ef4444" stroke-width="2"/>
+          <text x="284" y="33" fill="#fca5a5" font-size="6.8" text-anchor="middle">+7.4V</text>
+          <line x1="324" y1="36" x2="324" y2="66" stroke="#f97316" stroke-width="2.4"/>
+          <circle cx="324" cy="51" r="6" fill="#f97316"/><text x="339" y="54" fill="#fdba74" font-size="7" font-weight="700">S2</text>
+          <rect x="262" y="54" width="44" height="24" rx="5" fill="#0f172a" stroke="#facc15" stroke-width="1.3"/>
+          <text x="284" y="69" fill="#fde047" font-size="8" font-weight="800" text-anchor="middle">← M</text>
+          <line x1="306" y1="66" x2="324" y2="66" stroke="#f97316" stroke-width="2.4"/>
+          <line x1="244" y1="66" x2="262" y2="66" stroke="#f97316" stroke-width="2.4"/>
+          <line x1="244" y1="66" x2="244" y2="96" stroke="#f97316" stroke-width="2.4"/>
+          <circle cx="244" cy="81" r="6" fill="#f97316"/><text x="229" y="84" fill="#fdba74" font-size="7" font-weight="700">S3</text>
+          <line x1="244" y1="96" x2="324" y2="96" stroke="#94a3b8" stroke-width="2"/>
+          <text x="284" y="109" fill="#cbd5e1" font-size="7.2" text-anchor="middle">GND · Dòng chảy Phải → Trái</text>
+        </svg>`
+      },
+      motor_trim_calib: {
+        cap: "Bù sai số cơ khí 2 Motor TT bằng hệ số TRIM_L / TRIM_R",
+        svg: `<svg viewBox="0 0 380 124" aria-label="Hiệu chỉnh bù lệch 2 bánh Motor Trim">
+          <rect x="8" y="10" width="176" height="104" rx="8" fill="#311d1d" stroke="#f87171" stroke-width="1.4"/>
+          <text x="96" y="28" fill="#fca5a5" font-size="8.8" font-weight="800" text-anchor="middle">CHƯA BÙ LỆCH (150 / 150)</text>
+          <path d="M 96 94 Q 96 58 142 36" fill="none" stroke="#f87171" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <rect x="80" y="86" width="32" height="16" rx="4" fill="#2c2522" stroke="#cbd5e1" stroke-width="1.2"/>
+          <text x="48" y="64" fill="#fecaca" font-size="7.6" text-anchor="middle">Trái nhanh hơn</text>
+          <text x="96" y="109" fill="#fecaca" font-size="7.4" text-anchor="middle">Xe tự cong sang phải</text>
+          <rect x="196" y="10" width="176" height="104" rx="8" fill="#1b2c21" stroke="#4ade80" stroke-width="1.4"/>
+          <text x="284" y="28" fill="#86efac" font-size="8.8" font-weight="800" text-anchor="middle">ĐÃ BÙ TRIM (0.93 / 1.00)</text>
+          <line x1="284" y1="90" x2="284" y2="35" stroke="#4ade80" stroke-width="2.6" stroke-dasharray="4 3"/>
+          <rect x="268" y="86" width="32" height="16" rx="4" fill="#2c2522" stroke="#cbd5e1" stroke-width="1.2"/>
+          <text x="334" y="64" fill="#dcfce7" font-size="7.6" text-anchor="middle">L:140 · R:150</text>
+          <text x="284" y="109" fill="#dcfce7" font-size="7.4" text-anchor="middle">Xe đi thẳng tắp hành lang</text>
+        </svg>`
+      },
+      common_gnd_loop: {
+        cap: "Vì sao bắt buộc nối chung Mass (GND 0V) giữa Pin – L298N – Uno",
+        svg: `<svg viewBox="0 0 380 124" aria-label="Sơ đồ vòng kín Mass chung GND">
+          <rect x="8" y="10" width="176" height="104" rx="8" fill="#1b2c21" stroke="#4ade80" stroke-width="1.4"/>
+          <text x="96" y="27" fill="#86efac" font-size="8.6" font-weight="800" text-anchor="middle">✓ CÓ DÂY GND CHUNG</text>
+          <rect x="20" y="42" width="54" height="36" rx="6" fill="#0f6d8c" stroke="#38bdf8" stroke-width="1.2"/>
+          <text x="47" y="63" fill="#e0f2fe" font-size="8" font-weight="800" text-anchor="middle">Uno</text>
+          <rect x="118" y="42" width="54" height="36" rx="6" fill="#7f1d1d" stroke="#f87171" stroke-width="1.2"/>
+          <text x="145" y="63" fill="#fecaca" font-size="8" font-weight="800" text-anchor="middle">L298N</text>
+          <line x1="74" y1="52" x2="118" y2="52" stroke="#facc15" stroke-width="2"/>
+          <text x="96" y="47" fill="#fde047" font-size="6.8" text-anchor="middle">PWM 5V</text>
+          <line x1="74" y1="70" x2="118" y2="70" stroke="#94a3b8" stroke-width="2.4"/>
+          <text x="96" y="84" fill="#dcfce7" font-size="7" font-weight="700" text-anchor="middle">GND 0V chung</text>
+          <text x="96" y="104" fill="#86efac" font-size="7.4" text-anchor="middle">Mạch khép kín → hiểu đúng 5V</text>
+
+          <rect x="196" y="10" width="176" height="104" rx="8" fill="#311d1d" stroke="#f87171" stroke-width="1.4"/>
+          <text x="284" y="27" fill="#fca5a5" font-size="8.6" font-weight="800" text-anchor="middle">✕ THIẾU DÂY GND CHUNG</text>
+          <rect x="208" y="42" width="54" height="36" rx="6" fill="#0f6d8c" stroke="#38bdf8" stroke-width="1.2"/>
+          <text x="235" y="63" fill="#e0f2fe" font-size="8" font-weight="800" text-anchor="middle">Uno</text>
+          <rect x="306" y="42" width="54" height="36" rx="6" fill="#7f1d1d" stroke="#f87171" stroke-width="1.2"/>
+          <text x="333" y="63" fill="#fecaca" font-size="8" font-weight="800" text-anchor="middle">L298N</text>
+          <line x1="262" y1="52" x2="306" y2="52" stroke="#facc15" stroke-width="2"/>
+          <line x1="262" y1="70" x2="278" y2="70" stroke="#f87171" stroke-width="2" stroke-dasharray="3 2"/>
+          <line x1="290" y1="70" x2="306" y2="70" stroke="#f87171" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="284" y="74" fill="#ef4444" font-size="11" font-weight="900" text-anchor="middle">✕</text>
+          <text x="284" y="104" fill="#fecaca" font-size="7.4" text-anchor="middle">Áp trôi → motor đứng / giật loạn</text>
+        </svg>`
+      },
+      dupont_3types: {
+        cap: "Phân biệt 3 loại dây Dupont & đúng vị trí cắm trên xe MazeBot",
+        svg: `<svg viewBox="0 0 380 124" aria-label="3 loại dây jumper Dupont">
+          <!-- M-M -->
+          <rect x="8" y="12" width="364" height="30" rx="6" fill="#312724" stroke="#f97316" stroke-width="1.2"/>
+          <line x1="20" y1="27" x2="40" y2="27" stroke="#e2e8f0" stroke-width="2.6"/>
+          <rect x="40" y="21" width="14" height="12" rx="2" fill="#18181b"/>
+          <line x1="54" y1="27" x2="108" y2="27" stroke="#f97316" stroke-width="3.2"/>
+          <rect x="108" y="21" width="14" height="12" rx="2" fill="#18181b"/>
+          <line x1="122" y1="27" x2="142" y2="27" stroke="#e2e8f0" stroke-width="2.6"/>
+          <text x="156" y="31" fill="#fdba74" font-size="8.4" font-weight="800">Đực – Đực (M-M):</text>
+          <text x="242" y="31" fill="#e2e8f0" font-size="7.9">Breadboard ↔ lỗ cái Uno R3</text>
+          <!-- M-F -->
+          <rect x="8" y="48" width="364" height="30" rx="6" fill="#312724" stroke="#38bdf8" stroke-width="1.2"/>
+          <line x1="20" y1="63" x2="40" y2="63" stroke="#e2e8f0" stroke-width="2.6"/>
+          <rect x="40" y="57" width="14" height="12" rx="2" fill="#18181b"/>
+          <line x1="54" y1="63" x2="112" y2="63" stroke="#38bdf8" stroke-width="3.2"/>
+          <rect x="112" y="57" width="18" height="12" rx="2" fill="#18181b" stroke="#94a3b8" stroke-width="1"/>
+          <circle cx="126" cy="63" r="2.2" fill="#0f172a"/>
+          <text x="156" y="67" fill="#7dd3fc" font-size="8.4" font-weight="800">Đực – Cái (M-F):</text>
+          <text x="242" y="67" fill="#e2e8f0" font-size="7.9">Uno / BB ↔ chân kim L298N, SR04</text>
+          <!-- F-F -->
+          <rect x="8" y="84" width="364" height="30" rx="6" fill="#312724" stroke="#4ade80" stroke-width="1.2"/>
+          <rect x="30" y="93" width="18" height="12" rx="2" fill="#18181b" stroke="#94a3b8" stroke-width="1"/>
+          <line x1="48" y1="99" x2="112" y2="99" stroke="#4ade80" stroke-width="3.2"/>
+          <rect x="112" y="93" width="18" height="12" rx="2" fill="#18181b" stroke="#94a3b8" stroke-width="1"/>
+          <text x="156" y="103" fill="#86efac" font-size="8.4" font-weight="800">Cái – Cái (F-F):</text>
+          <text x="242" y="103" fill="#e2e8f0" font-size="7.9">Nối 2 chân kim đực trực tiếp</text>
+        </svg>`
+      },
+      maze_5cases: {
+        cap: "5 tình huống hình học cơ bản trong mê cung & phản ứng Bám tường Trái",
+        svg: `<svg viewBox="0 0 380 120" aria-label="5 tình huống hình học mê cung">
+          <!-- 1 -->
+          <rect x="6" y="10" width="68" height="98" rx="7" fill="#2c2522" stroke="#64748b" stroke-width="1.2"/>
+          <line x1="20" y1="22" x2="20" y2="70" stroke="#f3e9e1" stroke-width="3"/>
+          <line x1="60" y1="22" x2="60" y2="70" stroke="#f3e9e1" stroke-width="3"/>
+          <line x1="40" y1="68" x2="40" y2="26" stroke="#4ade80" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="40" y="84" fill="#86efac" font-size="7.3" font-weight="800" text-anchor="middle">1. Hành lang</text>
+          <text x="40" y="96" fill="#cbd5e1" font-size="6.8" text-anchor="middle">Đi thẳng</text>
+          <!-- 2 -->
+          <rect x="81" y="10" width="68" height="98" rx="7" fill="#2c2522" stroke="#64748b" stroke-width="1.2"/>
+          <polyline points="95,70 95,24 135,24" fill="none" stroke="#f3e9e1" stroke-width="3"/>
+          <line x1="135" y1="48" x2="135" y2="70" stroke="#f3e9e1" stroke-width="3"/>
+          <polyline points="115,68 115,38 136,38" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="115" y="84" fill="#fdba74" font-size="7.3" font-weight="800" text-anchor="middle">2. Cua phải</text>
+          <text x="115" y="96" fill="#cbd5e1" font-size="6.8" text-anchor="middle">dF&lt;15 → Phải</text>
+          <!-- 3 -->
+          <rect x="156" y="10" width="68" height="98" rx="7" fill="#2c2522" stroke="#64748b" stroke-width="1.2"/>
+          <line x1="170" y1="24" x2="210" y2="24" stroke="#f3e9e1" stroke-width="3"/>
+          <line x1="170" y1="48" x2="170" y2="70" stroke="#f3e9e1" stroke-width="3"/>
+          <line x1="210" y1="48" x2="210" y2="70" stroke="#f3e9e1" stroke-width="3"/>
+          <polyline points="190,68 190,38 168,38" fill="none" stroke="#4ade80" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="190" y="84" fill="#86efac" font-size="7.3" font-weight="800" text-anchor="middle">3. Ngã ba T</text>
+          <text x="190" y="96" fill="#cbd5e1" font-size="6.8" text-anchor="middle">dL&gt;28 → Trái</text>
+          <!-- 4 -->
+          <rect x="231" y="10" width="68" height="98" rx="7" fill="#2c2522" stroke="#64748b" stroke-width="1.2"/>
+          <line x1="245" y1="24" x2="255" y2="24" stroke="#f3e9e1" stroke-width="3"/>
+          <line x1="275" y1="24" x2="285" y2="24" stroke="#f3e9e1" stroke-width="3"/>
+          <line x1="245" y1="50" x2="245" y2="70" stroke="#f3e9e1" stroke-width="3"/>
+          <line x1="285" y1="50" x2="285" y2="70" stroke="#f3e9e1" stroke-width="3"/>
+          <polyline points="265,68 265,38 244,38" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="265" y="84" fill="#7dd3fc" font-size="7.3" font-weight="800" text-anchor="middle">4. Ngã tư</text>
+          <text x="265" y="96" fill="#cbd5e1" font-size="6.8" text-anchor="middle">Ưu tiên Trái</text>
+          <!-- 5 -->
+          <rect x="306" y="10" width="68" height="98" rx="7" fill="#2c2522" stroke="#64748b" stroke-width="1.2"/>
+          <polyline points="320,70 320,24 360,24 360,70" fill="none" stroke="#f3e9e1" stroke-width="3"/>
+          <path d="M 334 68 L 334 40 A 6 6 0 0 1 346 40 L 346 68" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="340" y="84" fill="#fca5a5" font-size="7.3" font-weight="800" text-anchor="middle">5. Ngõ cụt</text>
+          <text x="340" y="96" fill="#cbd5e1" font-size="6.8" text-anchor="middle">Quay đầu 180°</text>
+        </svg>`
       }
     };
     const spec = specs[kind];
@@ -2884,6 +3132,38 @@
       .join("")}</div>`;
   }
 
+  function renderDeepDive(deepDive) {
+    if (!deepDive || !Array.isArray(deepDive.steps) || !deepDive.steps.length) return "";
+    return `<div class="lm-deepdive">
+      <div class="lm-deepdive__title">${deepDive.title || "Giải thích chi tiết từng bước"}</div>
+      <div class="lm-step-list">
+        ${deepDive.steps
+          .map(
+            (st, idx) => `<div class="lm-step-item">
+              <span class="lm-step-num">${idx + 1}</span>
+              <div class="lm-step-content"><strong>${st.head || ""}</strong><span>${st.body || ""}</span></div>
+            </div>`
+          )
+          .join("")}
+      </div>
+    </div>`;
+  }
+
+  function renderCodeExplain(rows) {
+    if (!Array.isArray(rows) || !rows.length) return "";
+    return `<div class="lm-code-explain">
+      <div class="lm-code-explain__head">Giải nghĩa từng dòng lệnh &amp; hàm chính</div>
+      ${rows
+        .map(
+          (r) => `<div class="lm-code-explain__row">
+            <code>${escapeHtml(r.code || "")}</code>
+            <span>${r.desc || ""}</span>
+          </div>`
+        )
+        .join("")}
+    </div>`;
+  }
+
   function renderLessonModalItem() {
     if (!lessonModalEl || !lessonDeck.length) return;
     const item = lessonDeck[lessonDeckIdx];
@@ -2893,6 +3173,27 @@
     lmCounterEl.textContent = `${lessonDeckIdx + 1} / ${lessonDeck.length}`;
     if (btnLmPrevEl) btnLmPrevEl.disabled = lessonDeckIdx === 0;
     if (btnLmNextEl) btnLmNextEl.disabled = lessonDeckIdx === lessonDeck.length - 1;
+
+    if (lmTopicsEl) {
+      lmTopicsEl.innerHTML = lessonDeck
+        .map(
+          (it, idx) => `<button type="button" class="lm-topic-pill${idx === lessonDeckIdx ? " is-active" : ""}" data-lm-topic="${idx}" role="tab" aria-selected="${idx === lessonDeckIdx ? "true" : "false"}">${idx + 1}. ${it.navLabel || it.tag || "Bài"}</button>`
+        )
+        .join("");
+      lmTopicsEl.querySelectorAll("[data-lm-topic]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextIdx = Number(btn.dataset.lmTopic);
+          if (nextIdx === lessonDeckIdx || nextIdx < 0 || nextIdx >= lessonDeck.length) return;
+          lessonDeckIdx = nextIdx;
+          renderLessonModalItem();
+          trackClarity("open_lesson", { module: activeModuleId, lesson: (lessonDeck[lessonDeckIdx] && lessonDeck[lessonDeckIdx].title) || "" });
+        });
+      });
+      const activePill = lmTopicsEl.querySelector(".lm-topic-pill.is-active");
+      if (activePill && activePill.scrollIntoView) {
+        activePill.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+      }
+    }
 
     const isPureHero = Boolean((item.largeImage && !item.diagram && !item.widget) || ((item.images || []).length === 1 && !item.widget && !item.diagram));
     const isLargeWithDiagram = Boolean(item.largeImage && (item.diagram || item.widget));
@@ -2937,6 +3238,7 @@
       ? `<div class="lm-analogy"><strong>Ý chính dễ nhớ</strong>${item.analogy}</div>`
       : "";
     const bulletsHtml = formatKeyPointCards(item.bullets);
+    const deepDiveHtml = renderDeepDive(item.deepDive);
     const tableHtml = item.compareTable
       ? `<div class="lm-table-wrap"><table class="lm-table">
           <thead><tr>${item.compareTable.headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
@@ -2966,6 +3268,7 @@
             <pre><code id="lm-code-pre">${escapeHtml(item.code)}</code></pre>
           </div>`
         : "";
+    const codeExplainHtml = renderCodeExplain(item.codeExplain);
     const calloutHtml = item.callout
       ? `<div class="lm-callout"><strong>${item.callout.title}</strong>${item.callout.text}</div>`
       : "";
@@ -2974,14 +3277,17 @@
       lmBodyEl.innerHTML = `
         <div class="lm-col">
           <div class="lm-widget-box" id="lm-hb3d-mount"></div>
+          ${diagramHtml}
           ${imagesHtml}
         </div>
         <div class="lm-col">
           ${analogyHtml}
           ${bulletsHtml}
+          ${deepDiveHtml}
           <div class="lm-widget-box" id="lm-hbctrl-mount"></div>
           ${tableHtml}
           ${codeHtml}
+          ${codeExplainHtml}
           ${calloutHtml}
         </div>
       `;
@@ -3001,8 +3307,10 @@
         <div class="lm-col">
           ${analogyHtml}
           ${bulletsHtml}
+          ${deepDiveHtml}
           ${tableHtml}
           ${codeHtml}
+          ${codeExplainHtml}
           ${calloutHtml}
         </div>
       `;

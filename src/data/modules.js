@@ -13,6 +13,12 @@ window.MAZEBOT_DATA = {
       color: "#0e7490",
       cameraPose: { pos: [3.7, 3.6, 3.4], target: [1.30, 1.72, 0.0] },
       summary: "Não bộ ở Tầng 2 nhận dữ liệu từ 3 mắt siêu âm (Sense), xử lý thuật toán (Process) và xuất lệnh sang L298N (React).",
+      overviewPoints: [
+        "Hiểu 4 khối chính trên Uno R3: ATmega328P, CH340, ổn áp 5V, đèn ON/L/TX/RX.",
+        "Phân biệt đúng 3 nhóm chân Digital, PWM (~) và Analog In (A0–A5).",
+        "Biết cách cài driver CH340, nạp code Ctrl+R / Ctrl+U và debug bằng Serial Monitor.",
+        "Làm chủ cấu trúc chương trình setup()/loop(), Breadboard X-Ray & bài tập LED D11."
+      ],
       visualGallery: [],
       wiringDiagramImg: { img: "./assets/slides/uno_pins_3types.png", caption: "3 nhóm chân chính trên Arduino Uno R3" },
       visualDiagram: `
@@ -74,13 +80,14 @@ window.MAZEBOT_DATA = {
         }
       ],
       visualCards: [
-        { tag: "Phần cứng", title: "Board Arduino Uno R3", desc: "ATmega328P · USB-B · Ổn áp 5V." },
-        { tag: "Pinout", title: "Sơ đồ chân Uno R3", desc: "Digital · PWM (~) · Analog A0–A5." },
-        { tag: "IDE & Nạp", title: "4 bước nạp code IDE", desc: "CH340 → Board/COM → Ctrl+R → Ctrl+U." },
+        { tag: "Phần cứng", title: "Board Arduino Uno R3", desc: "ATmega328P · CH340 · Ổn áp 5V · Giới hạn 40 mA." },
+        { tag: "Pinout", title: "Sơ đồ chân Uno R3", desc: "Digital · PWM (~) · Analog A0–A5 & hàm I/O." },
+        { tag: "IDE & Nạp", title: "4 bước nạp code IDE", desc: "CH340 → Board/COM → Ctrl+R → Ctrl+U & sửa 5 lỗi." },
         { tag: "Cấu trúc", title: "Cấu trúc chương trình", desc: "Khai báo → setup() → loop() → Hàm con." },
-        { tag: "Tín hiệu", title: "Digital · Analog · PWM", desc: "So sánh & mô phỏng 3 dạng sóng." },
-        { tag: "Breadboard", title: "Breadboard & Cấu trúc bên trong", desc: "Thanh nguồn dọc (+/−) · Hàng 5 lỗ ngang · Rãnh giữa." },
-        { tag: "Thực hành", title: "Nháy LED D11 (5 lần)", desc: "for trong setup() + Breadboard 220 Ω." }
+        { tag: "Tín hiệu", title: "Digital · Analog · PWM", desc: "ADC 10-bit · Duty Cycle · Mô phỏng 3 dạng sóng." },
+        { tag: "Breadboard", title: "Breadboard & Cấu trúc bên trong", desc: "X-Ray thanh nguồn dọc (+/−) & hàng 5 lỗ ngang." },
+        { tag: "Thực hành", title: "Nháy LED D11 (5 lần)", desc: "Trở 220 Ω · for trong setup() & cờ bool done." },
+        { tag: "Debug", title: "Serial Monitor Debug", desc: "In L / F / R · Đồng bộ 9600 baud · Tự bắt bệnh." }
       ],
       pitfall: {
         title: "Lưu ý chân Analog & PWM",
@@ -124,6 +131,17 @@ void loop() {}`,
           options: ["Driver CH340", "Thư viện Servo", "Python 3", "Driver máy in"],
           answer: 0,
           explain: "Cài driver CH340 để máy tính nhận chip USB-UART."
+        },
+        {
+          q: "Trên Breadboard 400 lỗ, nếu cắm cả 2 chân đèn LED vào cùng 1 hàng 5 lỗ (ví dụ 3a và 3c) thì điều gì xảy ra?",
+          options: [
+            "LED sáng gấp đôi",
+            "LED bị nối tắt bởi thanh đồng ngang nên không sáng",
+            "Arduino tự tăng điện áp",
+            "Tạo ra tín hiệu PWM"
+          ],
+          answer: 1,
+          explain: "5 lỗ trên cùng 1 hàng a–e được nối thông nhau bởi 1 thanh kẹp đồng chung; phải cắm 2 chân LED ở 2 hàng khác nhau."
         }
       ]
     },
@@ -137,6 +155,12 @@ void loop() {}`,
       color: "#2563eb",
       cameraPose: { pos: [-6.4, 3.0, 3.8], target: [-3.2, 0.95, 0.0] },
       summary: "3 mắt gắn vành mũi Tầng 1 phát sóng 40 kHz, đo thời gian sóng dội lại để tính khoảng cách tới tường.",
+      overviewPoints: [
+        "Giải phẫu 4 chân VCC–Trig–Echo–GND, vùng mù <2 cm & tầm đo chuẩn 2–400 cm.",
+        "Chứng minh công thức d = (duration × 0.0343) / 2 từ vận tốc âm 343 m/s.",
+        "Viết chuẩn hàm pulseIn(echo, HIGH, 38000) và xử lý timeout d == 0.",
+        "Bố trí 3 mắt góc ±42° cách nhau 30 ms chống nhiễu chéo & lọc trung vị 3 mẫu."
+      ],
       visualGallery: [],
       wiringDiagramImg: { img: "./assets/slides/hcsr04_wave.jpg", caption: "Nguyên lý phát sóng siêu âm & thu phản xạ từ vật cản" },
       visualDiagram: `
@@ -198,10 +222,12 @@ void loop() {}`,
         }
       ],
       visualCards: [
-        { tag: "Cấu tạo", title: "4 chân & Thông số HC-SR04", desc: "VCC · Trig · Echo · GND · 2–400 cm." },
-        { tag: "Nguyên lý", title: "Phát 8 xung 40 kHz", desc: "Trig 10 µs → Sóng đi → Dội về Echo." },
-        { tag: "Công thức", title: "Tính khoảng cách (20 cm)", desc: "d = duration × 0.0343 / 2." },
-        { tag: "Hàm pulseIn()", title: "Viết hàm pulseIn() & Timeout", desc: "Timeout 38 ms · Xử lý duration == 0." }
+        { tag: "Cấu tạo", title: "4 chân & Giải phẫu HC-SR04", desc: "Loa T · Thu R · Vùng mù <2 cm · Max 400 cm." },
+        { tag: "Nguyên lý", title: "Phát 8 xung 40 kHz", desc: "4 mốc thời gian: Trig 10 µs → Sóng → Echo." },
+        { tag: "Công thức", title: "Tính khoảng cách (20 cm)", desc: "Chứng minh d = duration × 0.0343 / 2." },
+        { tag: "Hàm pulseIn()", title: "Viết hàm pulseIn() & Timeout", desc: "So sánh code chuẩn 38 ms vs code lỗi treo." },
+        { tag: "Bố trí 3 mắt", title: "Góc ±42° & Chống nhiễu chéo", desc: "Lịch bắn tuần tự cách 30 ms cho L/F/R." },
+        { tag: "Lọc nhiễu", title: "5 bệnh thực tế & Lọc trung vị", desc: "Bắt lỗi 0/400 cm & code Median 3 mẫu." }
       ],
       pitfall: {
         title: "Lưu ý khai báo chân Echo",
@@ -256,6 +282,17 @@ long doKhoangCach(int trigPin, int echoPin) {
           options: ["OUTPUT", "INPUT", "PWM", "ANALOG"],
           answer: 1,
           explain: "Echo nhận xung phản hồi từ cảm biến nên phải là INPUT."
+        },
+        {
+          q: "Nếu quên kiểm tra if (d == 0) return 400.0; khi dùng pulseIn(echo, HIGH, 38000), hậu quả gì xảy ra ở khoảng trống >400 cm?",
+          options: [
+            "Cảm biến tự tăng gấp đôi tầm đo",
+            "Hàm trả về 0 cm khiến xe tưởng đang đâm sát tường",
+            "Arduino tự đổi sang chân Analog",
+            "Động cơ tự ngắt PWM"
+          ],
+          answer: 1,
+          explain: "Khi quá hạn timeout 38 ms, pulseIn() trả về 0; không đổi thành 400.0 sẽ ra khoảng cách 0 cm giả."
         }
       ]
     },
@@ -269,6 +306,12 @@ long doKhoangCach(int trigPin, int echoPin) {
       color: "#b91c1c",
       cameraPose: { pos: [4.6, 3.0, 3.6], target: [1.82, 0.88, 0.0] },
       summary: "Lắp ở đuôi Tầng 1, nhận xung điều khiển từ Uno để đóng/ngắt dòng mạnh từ Pin 18650 cho 2 motor.",
+      overviewPoints: [
+        "Hiểu lý do cần Cầu H 2A/kênh và 8 diode dập xung ngược thay vì cắm thẳng Uno.",
+        "Phân biệt chuẩn 3 Jumper (giữ 5V_EN, tháo ENA/ENB khi điều tốc PWM).",
+        "Nắm cơ chế 4 khóa S1–S4 đảo chiều & ngưỡng chết PWM < 85 của motor TT.",
+        "Biết viết hàm setMotor(vL, vR) và cân chỉnh bù lệch 2 bánh (TRIM_L / TRIM_R)."
+      ],
       visualGallery: [],
       wiringDiagramImg: { img: "./assets/slides/l298n_wiring.png", caption: "Sơ đồ tổng thể nối Arduino – Cầu H L298N – Pin – Motor" },
       visualDiagram: `
@@ -330,10 +373,11 @@ long doKhoangCach(int trigPin, int echoPin) {
         }
       ],
       visualCards: [
-        { tag: "Vai trò", title: "Vì sao cần Cầu H L298N?", desc: "Uno yếu (40 mA) · L298N chịu 2 A." },
-        { tag: "Chân cắm", title: "Cọc OUT1–4 & 6 chân logic", desc: "ENA · IN1–4 · ENB · 12V/GND/5V." },
-        { tag: "Bảng chân lý", title: "Tiến · Lùi · Phanh · PWM", desc: "(1,0) Tiến · (0,1) Lùi · (0,0) Dừng." },
-        { tag: "Đấu nối", title: "Nối Uno – L298N – 2 Motor", desc: "D5/D6 PWM · D8–D11 · GND chung." }
+        { tag: "Vai trò", title: "Vì sao cần Cầu H L298N?", desc: "Uno yếu (40 mA) · L298N chịu 2 A & 8 diode." },
+        { tag: "Chân & Jumper", title: "OUT1–4, 3 Jumper & 6 kim", desc: "Giữ Jumper 5V_EN · Tháo ENA/ENB khi dùng PWM." },
+        { tag: "Bảng chân lý", title: "4 khóa Cầu H & Bảng chân lý", desc: "S1+S4 Tiến · S2+S3 Lùi · Ngưỡng chết PWM." },
+        { tag: "Đấu nối", title: "Nối Uno – L298N – 2 Motor", desc: "D5/D6 PWM · D8–D11 · setMotor(vL, vR)." },
+        { tag: "Cân chỉnh", title: "Bù lệch 2 bánh (Motor Trim)", desc: "Đảo OUT sửa chiều · TRIM_L/R giúp đi thẳng." }
       ],
       pitfall: {
         title: "Quy ước sơ đồ chân chuẩn",
@@ -380,6 +424,28 @@ void setMotor(int speedLeft, int speedRight) {
           ],
           answer: 1,
           explain: "ENA nhận xung PWM (0–255) từ chân ~ của Arduino."
+        },
+        {
+          q: "Khi đặt PWM = 150 cho cả 2 bánh mà xe vẫn tự cong sang Phải, cách xử lý bằng code chuẩn nhất là gì?",
+          options: [
+            "Giảm hệ số TRIM_L (vd 0.93) ở bên bánh Trái quay nhanh hơn",
+            "Tháo Jumper 5V_EN trên L298N",
+            "Đổi chân Echo từ A0 sang A1",
+            "Tăng cả 2 bánh lên 300"
+          ],
+          answer: 0,
+          explain: "Xe cong sang phải chứng tỏ bánh trái mạnh hơn; hạ nhẹ hệ số TRIM_L giúp 2 bánh đồng tốc đi thẳng."
+        },
+        {
+          q: "Với pin 2S (7.4V–8.4V) cấp vào cọc 12V L298N, ta nên xử lý Jumper 5V_EN và 2 Jumper ENA/ENB như thế nào?",
+          options: [
+            "Tháo cả 3 Jumper",
+            "Giữ Jumper 5V_EN để lấy áp 5V nuôi Uno; tháo ENA/ENB để cắm PWM",
+            "Cắm cả 3 Jumper rồi nối thẳng D5 vào ENA",
+            "Chỉ tháo Jumper 5V_EN"
+          ],
+          answer: 1,
+          explain: "Jumper 5V_EN bật ổn áp 78M05 xuất 5V (an toàn khi pin ≤ 12V); còn ENA/ENB phải tháo để điều tốc bằng PWM."
         }
       ]
     },
@@ -393,6 +459,12 @@ void setMotor(int speedLeft, int speedRight) {
       color: "#36628c",
       cameraPose: { pos: [-5.4, 3.8, 5.4], target: [0.0, 0.9, 0.0] },
       summary: "Khung mica 2 tầng cách điện bằng 6 cọc đồng M3, lái vi sai bằng 2 bánh cao su gai V và 1 bánh đa hướng.",
+      overviewPoints: [
+        "Hiểu nguyên lý đặt Pin/Motor ở Tầng 1 hạ trọng tâm và Uno ở Tầng 2 chống nhiễu.",
+        "Tránh lỗi xe tự dạt do chưa bóc giấy Mica hoặc siết lệch ốc gá chữ T.",
+        "Nắm hộp số giảm tốc 1:48 bên trong Motor TT và mẹo buộc dây chống gãy lá đồng.",
+        "Thực hành quy trình lắp ráp 6 bước chuẩn & động học Lái vi sai 2 bánh."
+      ],
       visualGallery: [],
       wiringDiagramImg: { img: "./assets/slides/car_cad.png", caption: "Bố trí cơ khí 2 tầng: Tầng 1 khoang động lực, Tầng 2 khoang điều khiển" },
       visualDiagram: `
@@ -455,10 +527,11 @@ void setMotor(int speedLeft, int speedRight) {
         }
       ],
       visualCards: [
-        { tag: "2 Tầng", title: "Cấu trúc khung 2 tầng", desc: "Tầng 1: Pin/L298N · Tầng 2: Uno/BB." },
-        { tag: "Khung xe", title: "Mica & Cọc đồng M3", desc: "Gá chắc, thoáng nhiệt, chống chạm." },
-        { tag: "Động cơ", title: "Motor giảm tốc TT", desc: "Tỉ số 1:48 · Kéo khỏe ở 6–8 V." },
-        { tag: "Di chuyển", title: "Bánh xe & Lái vi sai", desc: "Chênh tốc 2 bánh → rẽ mượt." }
+        { tag: "2 Tầng", title: "Cấu trúc khung 2 tầng", desc: "T1: Pin/L298N hạ trọng tâm · T2: Uno/BB." },
+        { tag: "Khung xe", title: "Mica & Gá chữ T", desc: "Bóc giấy · Siết đối xứng giữ bánh 0°." },
+        { tag: "Động cơ", title: "Motor giảm tốc TT (1:48)", desc: "Tăng lực kéo 48× · Bảo vệ lá đồng." },
+        { tag: "Di chuyển", title: "Bánh xe & Lái vi sai", desc: "Cua mềm vs xoay tại chỗ · Caster 360°." },
+        { tag: "Lắp ráp", title: "Quy trình 6 bước chuẩn", desc: "Từ linh kiện rời đến nghiệm thu cơ khí." }
       ],
       pitfall: {
         title: "Mẹo sửa nhanh bánh quay ngược",
@@ -509,6 +582,28 @@ void rePhai(int v = 140) {
           ],
           answer: 1,
           explain: "Đảo cực cấp vào motor hoặc đảo cặp logic IN3/IN4 sẽ đảo chiều quay."
+        },
+        {
+          q: "Lợi ích lớn nhất của việc đặt Pin 18650 và 2 Motor TT ở Tầng 1 (thay vì Tầng 2) là gì?",
+          options: [
+            "Làm xe nặng hơn để chạy chậm lại",
+            "Hạ thấp trọng tâm giúp bám sàn khi cua & cách ly nhiễu khỏi Uno",
+            "Tăng điện áp pin lên gấp đôi",
+            "Không cần dùng trụ đồng M3"
+          ],
+          answer: 1,
+          explain: "Trọng tâm thấp giúp xe vào cua ổn định và giữ phần logic phía trên gọn thoáng, ít nhiễu từ chổi than motor."
+        },
+        {
+          q: "Hộp số tỉ số truyền 1:48 bên trong động cơ vàng TT mang lại tác dụng gì?",
+          options: [
+            "Tăng tốc độ quay gấp 48 lần",
+            "Giảm tốc độ quay 48 lần nhưng tăng mô-men lực kéo tương ứng",
+            "Tự động đo khoảng cách tới tường",
+            "Chuyển dòng AC sang DC"
+          ],
+          answer: 1,
+          explain: "Hộp số 1:48 hy sinh vòng tua cao để lấy lực kéo khỏe, giúp xe đề-pa dễ dàng từ trạng thái đứng yên."
         }
       ]
     },
@@ -522,6 +617,12 @@ void rePhai(int v = 140) {
       color: "#ab3f35",
       cameraPose: { pos: [-3.5, 3.3, 3.6], target: [-0.95, 1.15, 0.0] },
       summary: "2 cell Pin 18650 (7.4V) nằm ở Tầng 1 nuôi L298N, chia 5V & chung GND lên Breadboard Tầng 2 qua khe dây.",
+      overviewPoints: [
+        "Hiểu lý do dùng pin 2S 18650 (7.4V–8.4V) thay cho pin vuông 9V yếu dòng.",
+        "Nắm bản chất vật lý của nối chung Mass (Common GND 0V) giữa 3 khối.",
+        "Biết bắt bệnh sụt áp ~2V qua L298N và đo 3 điểm áp bằng đồng hồ VOM.",
+        "Phân biệt đúng 3 loại dây Dupont (M-M, M-F, F-F) & checklist an toàn pin."
+      ],
       visualGallery: [],
       wiringDiagramImg: { img: "./assets/slides/l298n_wiring.png", caption: "Mạch cấp nguồn chuẩn: Pin → L298N (12V) → 5V → Arduino & chung GND" },
       visualDiagram: `
@@ -584,10 +685,11 @@ void rePhai(int v = 140) {
         }
       ],
       visualCards: [
-        { tag: "Luồng điện", title: "1 Pin nuôi cả Motor & Uno", desc: "Pin 7.4V → L298N → 78M05 ra 5V." },
-        { tag: "Bắt buộc", title: "Quy tắc nối chung Mass (GND)", desc: "Pin (−) = L298N GND = Uno GND." },
-        { tag: "Thực chiến", title: "Sụt áp L298N & Bắt bệnh xe", desc: "Sụt ~2V qua cầu H · Chống reset Uno · 5 lỗi hay gặp." },
-        { tag: "Dây cắm", title: "Quy ước màu dây Jumper", desc: "Đỏ (+) · Đen (−) · Màu tín hiệu." }
+        { tag: "Luồng điện", title: "Cây nguồn 2S 18650", desc: "7.4V–8.4V → L298N → 78M05 ra 5V." },
+        { tag: "Bắt buộc", title: "Bản chất Mass chung (GND)", desc: "Vòng kín tín hiệu · Mốc 0V chung toàn xe." },
+        { tag: "Thực chiến", title: "Sụt áp L298N & Bắt bệnh", desc: "Rơi áp ~2V · Chống reset · 6 lỗi hay gặp." },
+        { tag: "Dây cắm", title: "3 loại dây Dupont & Màu", desc: "Phân biệt M-M, M-F, F-F · Đỏ (+) Đen (−)." },
+        { tag: "An toàn", title: "An toàn Pin & 5 bước bật", desc: "Kiểm tra cực · Tắt pin khi nạp USB." }
       ],
       pitfall: {
         title: "An toàn nguồn điện",
@@ -626,6 +728,28 @@ void rePhai(int v = 140) {
           ],
           answer: 1,
           explain: "Đầu ra 5V ổn áp từ 78M05 dùng nuôi Arduino."
+        },
+        {
+          q: "Vì sao khi pin 18650 tụt xuống ~6.6V, nhấc bánh lên trời vẫn quay nhưng đặt xuống sàn xe lại đứng im?",
+          options: [
+            "Do sụt áp ~2V qua cầu H L298N khiến áp thực tới motor quá thấp khi có tải",
+            "Do cảm biến siêu âm tắt nguồn",
+            "Do Arduino quên hàm setup()",
+            "Do bánh xe bị nam châm hút xuống sàn"
+          ],
+          answer: 0,
+          explain: "L298N rơi áp khoảng 1.8–2.1V; cộng thêm sụt áp khi motor kéo tải khiến motor không đủ điện áp thắng ma sát sàn."
+        },
+        {
+          q: "Để nối từ lỗ cái trên Arduino Uno sang chân kim đực trên module L298N, ta nên chọn loại dây Dupont nào?",
+          options: [
+            "Đực – Đực (M-M)",
+            "Đực – Cái (M-F)",
+            "Cái – Cái (F-F)",
+            "Dây đồng trần không bọc nhựa"
+          ],
+          answer: 1,
+          explain: "Một đầu đực cắm vào lỗ cái trên Arduino Uno, một đầu cái cắm trùm vào chân kim đực trên L298N."
         }
       ]
     },
@@ -639,6 +763,12 @@ void rePhai(int v = 140) {
       color: "#64539f",
       cameraPose: { pos: [-6.5, 5.8, 6.2], target: [-0.8, 0.9, -0.3] },
       summary: "Robot dùng 3 mắt đo tường Trái – Trước – Phải và áp dụng thuật toán Bám tường để về đích.",
+      overviewPoints: [
+        "Nhận diện 5 hình thái mê cung qua tổ hợp khoảng cách (dL, dF, dR).",
+        "Có sẵn code hoàn chỉnh cho BTVN 1 (đọc tuần tự 3 mắt in Serial Monitor).",
+        "Hiểu sâu Bám tường, Bám thẳng, Frontier SLAM & kỹ thuật cua 90°/thoát kẹt.",
+        "Nắm đúng yêu cầu nộp đủ 3 BTVN & checklist trước giờ thi đấu."
+      ],
       visualGallery: [],
       wiringDiagramImg: { img: "./assets/slides/wall_follow.jpg", caption: "Nguyên lý bám tường: cân chỉnh tốc độ 2 bánh giữ cự ly an toàn" },
       visualDiagram: `
@@ -698,11 +828,12 @@ void rePhai(int v = 140) {
         }
       ],
       visualCards: [
-        { tag: "Sân đấu", title: "Bản đồ & Xe thực tế", desc: "Hành lang gỗ · Cua 90° · Đích." },
-        { tag: "BTVN 1", title: "Code đọc 3 cảm biến", desc: "In L / F / R ra Serial Monitor." },
-        { tag: "Thuật toán", title: "Bám tường & Khám phá mù", desc: "Wall-Follow vs Frontier SLAM." },
-        { tag: "3 BTVN", title: "Lưu đồ & Tổng hợp 3 BTVN", desc: "Yêu cầu nộp Code · Video chạy song song · File Docs." },
-        { tag: "Thi đấu", title: "Luật đua Maze Runner", desc: "Nhanh nhất & không đụng tường." }
+        { tag: "Sân đấu", title: "5 tình huống Mê cung", desc: "Thẳng · Cua 90° · Chữ T · Ngã tư · Ngõ cụt." },
+        { tag: "BTVN 1", title: "Code đọc 3 cảm biến", desc: "Full sketch .ino đọc L/F/R cách 30 ms." },
+        { tag: "Thuật toán", title: "Bám tường · Thẳng · Mù", desc: "Wall-Follow vs Centering vs Frontier SLAM." },
+        { tag: "Cua & Kẹt", title: "Cua 90° & Tự thoát kẹt", desc: "Lấy đà trước cua · Quay 180° · Chống kẹt." },
+        { tag: "3 BTVN", title: "Lưu đồ & Nộp đủ 3 BTVN", desc: "Code · Video song song · File Docs lưu đồ." },
+        { tag: "Thi đấu", title: "Luật đua & Tinh chỉnh", desc: "Chiến thuật tốc độ & 4 bước trước vạch xuất phát." }
       ],
       pitfall: {
         title: "Mẹo chống kẹt góc mê cung",
@@ -753,6 +884,28 @@ void chayMeCung() {
           ],
           answer: 2,
           explain: "Quy tắc bàn tay trái luôn ưu tiên rẽ trái mỗi khi bên trái mở lối."
+        },
+        {
+          q: "Tại sao trước khi xoay 90° ở lối rẽ vừa mở, code thực tế thường cho xe tiến thẳng thêm ~150 ms?",
+          options: [
+            "Để đưa tâm trục 2 bánh vượt qua mép tường, tránh quẹt thân xe khi xoay",
+            "Để làm nóng động cơ TT",
+            "Để reset cảm biến siêu âm",
+            "Để tiết kiệm pin"
+          ],
+          answer: 0,
+          explain: "Nếu bẻ lái ngay khi mũi xe vừa thấy lối mở, bánh/hông xe sẽ vướng vào góc gỗ; tiến lấy đà giúp vào cua gọn gàng."
+        },
+        {
+          q: "Thuật toán Frontier SLAM khác Bám tường (Wall-Follow) ở điểm nào khi không biết trước vị trí đích?",
+          options: [
+            "Frontier tự vẽ bản đồ lưới và đi tới vùng biên chưa từng quét, xử lý được cả mê cung có vòng lặp/đảo",
+            "Frontier chỉ dùng 1 cảm biến trước",
+            "Frontier không cần motor",
+            "Frontier chỉ chạy được khi có remote điều khiển tay"
+          ],
+          answer: 0,
+          explain: "Wall-Follow chỉ giải chắc chắn mê cung liên thông, trong khi Frontier SLAM lập bản đồ khám phá mù để tránh đi lặp vô tận."
         }
       ]
     }
