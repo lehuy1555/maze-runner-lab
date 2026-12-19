@@ -2861,23 +2861,87 @@
         </svg>`
       },
       maze_algo: {
-        cap: "So sánh 3 chiến lược dẫn đường trong mê cung 3D",
+        cap: "So sánh 3 cách tìm đường trong mê cung (từ dễ đến khó)",
         svg: `<svg viewBox="0 0 380 120" aria-label="So sánh thuật toán mê cung">
           <rect x="8" y="18" width="114" height="82" rx="8" fill="#312724" stroke="#f97316" stroke-width="1.5"/>
           <text x="65" y="40" fill="#fdba74" font-size="10" font-weight="800" text-anchor="middle">Bám Trái / Phải</text>
           <text x="65" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Chỉ dùng 2 cảm biến</text>
           <text x="65" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Tắt bên đối diện</text>
-          <text x="65" y="88" fill="#fbbf24" font-size="8" text-anchor="middle">Bám 1 vách</text>
+          <text x="65" y="88" fill="#fbbf24" font-size="8" text-anchor="middle">Dễ code nhất</text>
           <rect x="133" y="18" width="114" height="82" rx="8" fill="#312724" stroke="#4ade80" stroke-width="1.5"/>
           <text x="190" y="40" fill="#86efac" font-size="10" font-weight="800" text-anchor="middle">Bám Thẳng</text>
           <text x="190" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Dùng cả 3 cảm biến</text>
-          <text x="190" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Sai số dR − dL → ổn định</text>
-          <text x="190" y="88" fill="#4ade80" font-size="8" text-anchor="middle">Hạn chế lắc xe</text>
+          <text x="190" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">So sánh Phải − Trái</text>
+          <text x="190" y="88" fill="#4ade80" font-size="8" text-anchor="middle">Đi thẳng ít lắc xe</text>
           <rect x="258" y="18" width="114" height="82" rx="8" fill="#1e2d3b" stroke="#38bdf8" stroke-width="1.6"/>
-          <text x="315" y="40" fill="#7dd3fc" font-size="10" font-weight="800" text-anchor="middle">Frontier (Mù)</text>
-          <text x="315" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Online SLAM + BFS</text>
+          <text x="315" y="40" fill="#7dd3fc" font-size="10" font-weight="800" text-anchor="middle">Khám phá mù</text>
+          <text x="315" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Tự đánh dấu ô mới</text>
           <text x="315" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Không biết trước đích</text>
-          <text x="315" y="88" fill="#38bdf8" font-size="8" text-anchor="middle">Quét biên chưa mở</text>
+          <text x="315" y="88" fill="#38bdf8" font-size="8" text-anchor="middle">Tìm vùng chưa đi qua</text>
+        </svg>`
+      },
+      code_grammar_map: {
+        cap: "Giải phẫu câu lệnh Arduino cho người chưa từng học code",
+        svg: `<svg viewBox="0 0 380 148" aria-label="Giải phẫu câu lệnh Arduino">
+          <!-- Box 1: Variable -->
+          <rect x="8" y="10" width="364" height="58" rx="9" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+          <text x="18" y="27" fill="#7dd3fc" font-size="8.5" font-weight="800">1. CHIẾC HỘP CẤT SỐ (BIẾN)</text>
+          <rect x="18" y="34" width="44" height="24" rx="5" fill="#0f766e"/>
+          <text x="40" y="50" fill="#fff" font-size="10" font-weight="800" font-family="monospace" text-anchor="middle">int</text>
+          <rect x="68" y="34" width="66" height="24" rx="5" fill="#1d4ed8"/>
+          <text x="101" y="50" fill="#fff" font-size="10" font-weight="800" font-family="monospace" text-anchor="middle">tocDo</text>
+          <rect x="140" y="34" width="58" height="24" rx="5" fill="#b45309"/>
+          <text x="169" y="50" fill="#fff" font-size="10" font-weight="800" font-family="monospace" text-anchor="middle">= 150</text>
+          <rect x="204" y="34" width="22" height="24" rx="5" fill="#b91c1c"/>
+          <text x="215" y="50" fill="#fff" font-size="11.5" font-weight="900" font-family="monospace" text-anchor="middle">;</text>
+          <text x="234" y="43" fill="#e2e8f0" font-size="7.5">int: số nguyên · tocDo: tên hộp</text>
+          <text x="234" y="55" fill="#fcd34d" font-size="7.5">= 150: cất số · ; kết thúc dòng</text>
+
+          <!-- Box 2: If / Else -->
+          <rect x="8" y="78" width="364" height="60" rx="9" fill="#2d221c" stroke="#f97316" stroke-width="1.4"/>
+          <text x="20" y="95" fill="#fdba74" font-size="8.5" font-weight="800">2. CÂU HỎI NẾU / NGƯỢC LẠI (IF / ELSE)</text>
+          <text x="20" y="116" fill="#fde047" font-size="9.5" font-weight="800" font-family="monospace">if</text>
+          <rect x="38" y="102" width="74" height="20" rx="4" fill="#3f2e16" stroke="#facc15" stroke-width="1"/>
+          <text x="75" y="116" fill="#fef08a" font-size="9" font-weight="700" font-family="monospace" text-anchor="middle">(cm &lt; 15)</text>
+          <rect x="118" y="102" width="84" height="20" rx="4" fill="#1b3a28" stroke="#4ade80" stroke-width="1"/>
+          <text x="160" y="116" fill="#86efac" font-size="8.5" font-weight="700" font-family="monospace" text-anchor="middle">{ dungLai(); }</text>
+          <text x="210" y="116" fill="#fb923c" font-size="9.5" font-weight="800" font-family="monospace">else</text>
+          <rect x="242" y="102" width="88" height="20" rx="4" fill="#1e3a4c" stroke="#38bdf8" stroke-width="1"/>
+          <text x="286" y="116" fill="#bae6fd" font-size="8.5" font-weight="700" font-family="monospace" text-anchor="middle">{ diThang(); }</text>
+          <text x="190" y="132" fill="#cbd5e1" font-size="7.6" text-anchor="middle">( ... ) là câu hỏi Đúng/Sai   |   { ... } là khung gom các lệnh đi chung</text>
+        </svg>`
+      },
+      io_perspective: {
+        cap: "Quy tắc “TÔI LÀ UNO” — Không bao giờ nhầm INPUT và OUTPUT",
+        svg: `<svg viewBox="0 0 380 128" aria-label="Quy tắc Tôi là Uno INPUT và OUTPUT">
+          <defs>
+            <marker id="arw-io-in" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#4ade80"/></marker>
+            <marker id="arw-io-out" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#f97316"/></marker>
+          </defs>
+          <!-- Left: INPUT -->
+          <rect x="8" y="20" width="114" height="74" rx="8" fill="#1b2c21" stroke="#4ade80" stroke-width="1.5"/>
+          <text x="65" y="40" fill="#86efac" font-size="9.2" font-weight="800" text-anchor="middle">INPUT (VÀO)</text>
+          <text x="65" y="55" fill="#dcfce7" font-size="7.9" text-anchor="middle">Uno lắng nghe tin báo</text>
+          <text x="65" y="70" fill="#fde047" font-size="7.8" font-weight="700" text-anchor="middle">Chân Echo (HC-SR04)</text>
+          <text x="65" y="83" fill="#cbd5e1" font-size="7.2" text-anchor="middle">pinMode(echo, INPUT);</text>
+          <line x1="122" y1="57" x2="144" y2="57" stroke="#4ade80" stroke-width="2.4" marker-end="url(#arw-io-in)"/>
+
+          <!-- Center: UNO -->
+          <rect x="146" y="16" width="88" height="82" rx="10" fill="#0f6d8c" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="190" y="45" fill="#ffffff" font-size="10.5" font-weight="900" text-anchor="middle">TÔI LÀ</text>
+          <text x="190" y="61" fill="#fde047" font-size="12" font-weight="900" text-anchor="middle">UNO R3</text>
+          <text x="190" y="79" fill="#e0f2fe" font-size="7.8" text-anchor="middle">(Bộ não xe)</text>
+
+          <!-- Right: OUTPUT -->
+          <line x1="234" y1="57" x2="256" y2="57" stroke="#f97316" stroke-width="2.4" marker-end="url(#arw-io-out)"/>
+          <rect x="258" y="14" width="114" height="86" rx="8" fill="#3f271e" stroke="#f97316" stroke-width="1.5"/>
+          <text x="315" y="34" fill="#fdba74" font-size="9.2" font-weight="800" text-anchor="middle">OUTPUT (RA)</text>
+          <text x="315" y="48" fill="#fed7aa" font-size="7.9" text-anchor="middle">Uno phát lệnh ra ngoài</text>
+          <text x="315" y="63" fill="#fde047" font-size="7.7" font-weight="700" text-anchor="middle">Đèn LED · Chân Trig</text>
+          <text x="315" y="75" fill="#fde047" font-size="7.7" font-weight="700" text-anchor="middle">IN1–IN4 · ENA / ENB</text>
+          <text x="315" y="90" fill="#cbd5e1" font-size="7.1" text-anchor="middle">pinMode(..., OUTPUT);</text>
+
+          <text x="190" y="117" fill="#cbd5e1" font-size="7.8" text-anchor="middle">Mẹo nhớ: Tín hiệu CHẠY VÀO Uno → INPUT  |  Uno GỬI LỆNH ĐI → OUTPUT</text>
         </svg>`
       },
       serial_debug_flow: {
@@ -2984,16 +3048,16 @@
         </svg>`
       },
       motor_trim_calib: {
-        cap: "Bù sai số cơ khí 2 Motor TT bằng hệ số TRIM_L / TRIM_R",
-        svg: `<svg viewBox="0 0 380 124" aria-label="Hiệu chỉnh bù lệch 2 bánh Motor Trim">
+        cap: "Chỉnh 2 bánh chạy thẳng đều bằng cách giảm nhẹ bên bánh quay nhanh hơn",
+        svg: `<svg viewBox="0 0 380 124" aria-label="Hiệu chỉnh 2 bánh chạy thẳng">
           <rect x="8" y="10" width="176" height="104" rx="8" fill="#311d1d" stroke="#f87171" stroke-width="1.4"/>
-          <text x="96" y="28" fill="#fca5a5" font-size="8.8" font-weight="800" text-anchor="middle">CHƯA BÙ LỆCH (150 / 150)</text>
+          <text x="96" y="28" fill="#fca5a5" font-size="8.8" font-weight="800" text-anchor="middle">CHƯA CHỈNH (150 / 150)</text>
           <path d="M 96 94 Q 96 58 142 36" fill="none" stroke="#f87171" stroke-width="2.5" stroke-dasharray="4 3"/>
           <rect x="80" y="86" width="32" height="16" rx="4" fill="#2c2522" stroke="#cbd5e1" stroke-width="1.2"/>
           <text x="48" y="64" fill="#fecaca" font-size="7.6" text-anchor="middle">Trái nhanh hơn</text>
           <text x="96" y="109" fill="#fecaca" font-size="7.4" text-anchor="middle">Xe tự cong sang phải</text>
           <rect x="196" y="10" width="176" height="104" rx="8" fill="#1b2c21" stroke="#4ade80" stroke-width="1.4"/>
-          <text x="284" y="28" fill="#86efac" font-size="8.8" font-weight="800" text-anchor="middle">ĐÃ BÙ TRIM (0.93 / 1.00)</text>
+          <text x="284" y="28" fill="#86efac" font-size="8.8" font-weight="800" text-anchor="middle">ĐÃ TRỪ BỚT 10 (140 / 150)</text>
           <line x1="284" y1="90" x2="284" y2="35" stroke="#4ade80" stroke-width="2.6" stroke-dasharray="4 3"/>
           <rect x="268" y="86" width="32" height="16" rx="4" fill="#2c2522" stroke="#cbd5e1" stroke-width="1.2"/>
           <text x="334" y="64" fill="#dcfce7" font-size="7.6" text-anchor="middle">L:140 · R:150</text>
