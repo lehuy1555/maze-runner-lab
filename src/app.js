@@ -2397,6 +2397,198 @@
         });
       });
       upd();
+    } else if (widgetType === "diff_drive") {
+      let vL = 180;
+      let vR = 180;
+      container.innerHTML = `
+        <div class="lm-widget-title">
+          <span>Mô phỏng Lái vi sai 2 bánh</span>
+          <strong id="lm-dd-mode">Đi thẳng</strong>
+        </div>
+        <div class="sim-control-row">
+          <label for="lm-dd-vl">PWM Bánh Trái (<code>vL</code>): <strong id="lm-dd-vl-txt">+180 (Tiến)</strong></label>
+          <input id="lm-dd-vl" type="range" min="-255" max="255" step="5" value="180" />
+        </div>
+        <div class="sim-control-row">
+          <label for="lm-dd-vr">PWM Bánh Phải (<code>vR</code>): <strong id="lm-dd-vr-txt">+180 (Tiến)</strong></label>
+          <input id="lm-dd-vr" type="range" min="-255" max="255" step="5" value="180" />
+        </div>
+        <div class="chip-row">
+          <button type="button" class="sig-mini-btn" data-ddpreset="180,180">▲ Thẳng</button>
+          <button type="button" class="sig-mini-btn" data-ddpreset="80,190">↰ Cua Trái</button>
+          <button type="button" class="sig-mini-btn" data-ddpreset="190,80">↱ Cua Phải</button>
+          <button type="button" class="sig-mini-btn" data-ddpreset="-160,160">↺ Xoay Trái</button>
+          <button type="button" class="sig-mini-btn" data-ddpreset="160,-160">↻ Xoay Phải</button>
+        </div>
+        <svg id="lm-diff-svg" viewBox="0 0 380 176" class="diff-svg" aria-label="Mô phỏng lái vi sai 2 bánh"></svg>
+        <div class="bb-status-line" id="lm-dd-code"></div>
+      `;
+      const slL = container.querySelector("#lm-dd-vl");
+      const slR = container.querySelector("#lm-dd-vr");
+      const txtL = container.querySelector("#lm-dd-vl-txt");
+      const txtR = container.querySelector("#lm-dd-vr-txt");
+      const modeEl = container.querySelector("#lm-dd-mode");
+      const svgEl = container.querySelector("#lm-diff-svg");
+      const codeEl = container.querySelector("#lm-dd-code");
+
+      function renderDiff() {
+        const fmt = (v) => (v > 0 ? `+${v} (Tiến)` : v < 0 ? `${v} (Lùi)` : "0 (Dừng)");
+        txtL.textContent = fmt(vL);
+        txtR.textContent = fmt(vR);
+        slL.value = String(vL);
+        slR.value = String(vR);
+
+        const diff = vR - vL; // >0 turns left, <0 turns right
+        const avg = (vL + vR) / 2;
+        let label = "Dừng";
+        if (Math.abs(vL) < 5 && Math.abs(vR) < 5) label = "Dừng yên";
+        else if (Math.abs(diff) <= 10) label = avg > 0 ? "Đi thẳng Tiến" : "Đi thẳng Lùi";
+        else if (Math.abs(avg) <= 20) label = diff > 0 ? "Xoay tại chỗ Trái" : "Xoay tại chỗ Phải";
+        else label = diff > 0 ? (avg > 0 ? "Cua mềm sang Trái" : "Lùi cua Trái") : (avg > 0 ? "Cua mềm sang Phải" : "Lùi cua Phải");
+        modeEl.textContent = label;
+
+        const cx = 190;
+        const cy = 104;
+        const arrowLen = (v) => (v / 255) * 44;
+        const lLen = arrowLen(vL);
+        const rLen = arrowLen(vR);
+        const lCol = vL >= 0 ? "#4ade80" : "#f87171";
+        const rCol = vR >= 0 ? "#4ade80" : "#f87171";
+
+        let pathSvg = "";
+        if (Math.abs(vL) < 5 && Math.abs(vR) < 5) {
+          pathSvg = `<text x="190" y="34" fill="#a8a29e" font-size="10" text-anchor="middle">2 bánh đứng yên</text>`;
+        } else if (Math.abs(diff) <= 10) {
+          const yEnd = avg > 0 ? 22 : 162;
+          pathSvg = `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${yEnd}" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arw-dd)"/>`;
+        } else if (Math.abs(avg) <= 20) {
+          const dir = diff > 0 ? "↺" : "↻";
+          pathSvg = `
+            <circle cx="${cx}" cy="${cy}" r="52" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="${cx}" y="38" fill="#fde047" font-size="11" font-weight="800" text-anchor="middle">Tâm quay ở giữa xe (${dir})</text>
+          `;
+        } else {
+          const bend = Math.max(-95, Math.min(95, -(diff / 255) * 115));
+          const yEnd = avg > 0 ? 24 : 160;
+          pathSvg = `<path d="M ${cx} ${cy} Q ${cx} ${(cy + yEnd) / 2} ${cx + bend} ${yEnd}" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-dasharray="5 4" marker-end="url(#arw-dd)"/>`;
+        }
+
+        const drawVec = (x, len, col) => {
+          if (Math.abs(len) < 3) return "";
+          return `<line x1="${x}" y1="${cy}" x2="${x}" y2="${cy - len}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="${x}" cy="${cy - len}" r="3.8" fill="${col}"/>`;
+        };
+
+        svgEl.innerHTML = `
+          <defs>
+            <marker id="arw-dd" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <path d="M0,0 L7,3.5 L0,7 z" fill="#38bdf8"/>
+            </marker>
+          </defs>
+          ${pathSvg}
+          <!-- Khung xe nhìn từ trên xuống -->
+          <rect x="${cx - 34}" y="${cy - 36}" width="68" height="72" rx="12" fill="#2c2522" stroke="#cbd5e1" stroke-width="1.6"/>
+          <circle cx="${cx}" cy="${cy - 26}" r="5" fill="#94a3b8"/>
+          <text x="${cx}" y="${cy - 9}" fill="#e2e8f0" font-size="7.5" font-weight="700" text-anchor="middle">MŨI XE</text>
+          <!-- 2 bánh xe -->
+          <rect x="${cx - 48}" y="${cy - 18}" width="12" height="36" rx="4" fill="#18181b" stroke="#facc15" stroke-width="1.3"/>
+          <rect x="${cx + 36}" y="${cy - 18}" width="12" height="36" rx="4" fill="#18181b" stroke="#facc15" stroke-width="1.3"/>
+          ${drawVec(cx - 58, lLen, lCol)}
+          ${drawVec(cx + 58, rLen, rCol)}
+          <text x="${cx - 72}" y="${cy + 4}" fill="${lCol}" font-size="8.5" font-weight="700" text-anchor="end">vL=${vL}</text>
+          <text x="${cx + 72}" y="${cy + 4}" fill="${rCol}" font-size="8.5" font-weight="700" text-anchor="start">vR=${vR}</text>
+        `;
+
+        const in1 = vL >= 0 ? 1 : 0;
+        const in2 = vL >= 0 ? 0 : 1;
+        const in3 = vR >= 0 ? 1 : 0;
+        const in4 = vR >= 0 ? 0 : 1;
+        codeEl.textContent = `ENA=${Math.abs(vL)} (IN1=${in1},IN2=${in2}) | ENB=${Math.abs(vR)} (IN3=${in3},IN4=${in4})`;
+      }
+
+      slL.addEventListener("input", (e) => { vL = Number(e.target.value); renderDiff(); });
+      slR.addEventListener("input", (e) => { vR = Number(e.target.value); renderDiff(); });
+      container.querySelectorAll("[data-ddpreset]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const [pl, pr] = b.dataset.ddpreset.split(",").map(Number);
+          vL = pl;
+          vR = pr;
+          renderDiff();
+        });
+      });
+      renderDiff();
+    } else if (widgetType === "power_drop") {
+      let vBat = 7.8;
+      let underLoad = false;
+      container.innerHTML = `
+        <div class="lm-widget-title">
+          <span>Mô phỏng Sụt áp thực tế qua L298N</span>
+          <strong id="lm-pd-badge">Ổn định</strong>
+        </div>
+        <div class="sim-control-row">
+          <label for="lm-pd-vbat">Điện áp Pin 2S 18650: <strong id="lm-pd-vbat-txt">7.8 V</strong></label>
+          <input id="lm-pd-vbat" type="range" min="5.6" max="8.4" step="0.1" value="7.8" />
+        </div>
+        <div class="pdrop-load-row">
+          <button type="button" class="pdrop-load-btn is-active" data-pdload="0">Nhấc bánh (Không tải)</button>
+          <button type="button" class="pdrop-load-btn" data-pdload="1">Đặt xuống sàn (Có tải)</button>
+        </div>
+        <svg id="lm-pd-svg" viewBox="0 0 380 120" class="pdrop-svg" aria-label="Sơ đồ sụt áp L298N"></svg>
+        <div id="lm-pd-msg"></div>
+      `;
+      const slV = container.querySelector("#lm-pd-vbat");
+      const txtV = container.querySelector("#lm-pd-vbat-txt");
+      const badge = container.querySelector("#lm-pd-badge");
+      const svgEl = container.querySelector("#lm-pd-svg");
+      const msgEl = container.querySelector("#lm-pd-msg");
+      const loadBtns = Array.from(container.querySelectorAll("[data-pdload]"));
+
+      function renderDrop() {
+        txtV.textContent = `${vBat.toFixed(1)} V`;
+        const sag = underLoad ? 0.6 : 0.0;
+        const vIn = Math.max(4.5, vBat - sag);
+        const l298Drop = underLoad ? 2.1 : 1.8;
+        const vMotor = Math.max(0, vIn - l298Drop);
+        const vUno = vIn >= 6.8 ? 5.0 : Math.max(3.6, vIn - 1.8);
+        const motorCol = vMotor >= 4.8 ? "#4ade80" : vMotor >= 3.8 ? "#facc15" : "#f87171";
+        const unoCol = vUno >= 4.8 ? "#4ade80" : "#f87171";
+
+        loadBtns.forEach((b) => b.classList.toggle("is-active", (b.dataset.pdload === "1") === underLoad));
+        svgEl.innerHTML = `
+          <defs><marker id="arw-pd" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#f3b98f"/></marker></defs>
+          <rect x="8" y="28" width="84" height="62" rx="8" fill="#312724" stroke="#ef4444" stroke-width="1.5"/>
+          <text x="50" y="52" fill="#fca5a5" font-size="9.5" font-weight="800" text-anchor="middle">Pin 2S</text>
+          <text x="50" y="72" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle">${vIn.toFixed(1)} V</text>
+          <line x1="92" y1="59" x2="118" y2="59" stroke="#f3b98f" stroke-width="1.8" marker-end="url(#arw-pd)"/>
+          <rect x="120" y="22" width="114" height="74" rx="8" fill="#3f1e1e" stroke="#f87171" stroke-width="1.5"/>
+          <text x="177" y="45" fill="#fecaca" font-size="9.5" font-weight="800" text-anchor="middle">Cầu H L298N</text>
+          <text x="177" y="64" fill="#fde047" font-size="10.5" font-weight="700" text-anchor="middle">−${l298Drop.toFixed(1)} V sụt áp</text>
+          <text x="177" y="81" fill="#cbd5e1" font-size="8.2" text-anchor="middle">${underLoad ? "Chịu tải sàn (kéo dòng lớn)" : "Chạy không tải"}</text>
+          <line x1="234" y1="44" x2="262" y2="36" stroke="#f3b98f" stroke-width="1.7" marker-end="url(#arw-pd)"/>
+          <line x1="234" y1="74" x2="262" y2="82" stroke="#f3b98f" stroke-width="1.7" marker-end="url(#arw-pd)"/>
+          <rect x="264" y="14" width="108" height="42" rx="7" fill="#1e2b22" stroke="${motorCol}" stroke-width="1.5"/>
+          <text x="318" y="31" fill="#cbd5e1" font-size="8.6" font-weight="700" text-anchor="middle">Áp tới Motor TT</text>
+          <text x="318" y="47" fill="${motorCol}" font-size="12" font-weight="800" text-anchor="middle">${vMotor.toFixed(1)} V</text>
+          <rect x="264" y="64" width="108" height="42" rx="7" fill="#1e2731" stroke="${unoCol}" stroke-width="1.5"/>
+          <text x="318" y="81" fill="#cbd5e1" font-size="8.6" font-weight="700" text-anchor="middle">78M05 nuôi Uno</text>
+          <text x="318" y="97" fill="${unoCol}" font-size="12" font-weight="800" text-anchor="middle">${vUno.toFixed(1)} V</text>
+        `;
+
+        if (vUno < 4.7) {
+          badge.textContent = "Nguy cơ reset Uno!";
+          msgEl.innerHTML = `<div class="status-alert is-danger">Pin quá yếu! Áp vào tụt còn ${vIn.toFixed(1)}V → 78M05 không giữ nổi 5V, Uno dễ tự reset và xe đứng im.</div>`;
+        } else if (vMotor < 4.5) {
+          badge.textContent = "Xe chạy yếu";
+          msgEl.innerHTML = `<div class="status-alert is-warn">Motor chỉ nhận ${vMotor.toFixed(1)}V (sau sụt áp L298N). Nhấc bánh có thể quay, nhưng đặt xuống sàn dễ kẹt hoặc rẽ thiếu lực!</div>`;
+        } else {
+          badge.textContent = "Đủ khỏe";
+          msgEl.innerHTML = `<div class="status-alert is-ok">Tốt: Motor nhận ${vMotor.toFixed(1)}V khỏe và 78M05 giữ chuẩn 5.0V cho Uno &amp; 3× HC-SR04.</div>`;
+        }
+      }
+
+      slV.addEventListener("input", (e) => { vBat = Number(e.target.value); renderDrop(); });
+      loadBtns.forEach((b) => b.addEventListener("click", () => { underLoad = b.dataset.pdload === "1"; renderDrop(); }));
+      renderDrop();
     } else if (widgetType === "maze") {
       let dL = 12;
       let dF = 40;
@@ -2543,24 +2735,121 @@
           <text x="190" y="106" fill="#e2e8f0" font-size="9.2" font-weight="700" text-anchor="middle">ĐƯỜNG MASS CHUNG (GND 0V): Pin (−) = L298N GND = Uno GND</text>
         </svg>`
       },
+      chassis_layers: {
+        cap: "Mặt cắt bố trí 2 tầng cơ khí & khe đi dây trên MazeBot",
+        svg: `<svg viewBox="0 0 380 140" aria-label="Cấu trúc 2 tầng khung xe">
+          <!-- Tầng 2 -->
+          <rect x="38" y="20" width="304" height="12" rx="4" fill="#cbd5e1" fill-opacity="0.32" stroke="#94a3b8" stroke-width="1.3"/>
+          <rect x="64" y="6" width="94" height="22" rx="5" fill="#1e3a4c" stroke="#38bdf8" stroke-width="1.4"/>
+          <text x="111" y="20" fill="#e0f2fe" font-size="8.6" font-weight="800" text-anchor="middle">Breadboard 400</text>
+          <rect x="206" y="4" width="114" height="24" rx="5" fill="#0f5132" stroke="#4ade80" stroke-width="1.4"/>
+          <text x="263" y="19" fill="#dcfce7" font-size="8.6" font-weight="800" text-anchor="middle">Arduino Uno R3</text>
+          <!-- Cọc đồng M3 -->
+          <rect x="52" y="32" width="10" height="44" rx="2" fill="#b45309" stroke="#facc15" stroke-width="0.9"/>
+          <rect x="318" y="32" width="10" height="44" rx="2" fill="#b45309" stroke="#facc15" stroke-width="0.9"/>
+          <text x="190" y="57" fill="#fde68a" font-size="8.5" font-weight="700" text-anchor="middle">Khoảng hở 35–40 mm: Luồn dây qua khe giữa</text>
+          <!-- Tầng 1 -->
+          <rect x="38" y="76" width="304" height="12" rx="4" fill="#cbd5e1" fill-opacity="0.32" stroke="#94a3b8" stroke-width="1.3"/>
+          <rect x="18" y="56" width="32" height="24" rx="4" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2"/>
+          <text x="34" y="71" fill="#dbeafe" font-size="7.2" font-weight="800" text-anchor="middle">SR04</text>
+          <rect x="78" y="52" width="90" height="24" rx="5" fill="#1e293b" stroke="#60a5fa" stroke-width="1.4"/>
+          <text x="123" y="67" fill="#bfdbfe" font-size="8.4" font-weight="800" text-anchor="middle">2× Pin 18650</text>
+          <rect x="210" y="52" width="98" height="24" rx="5" fill="#7f1d1d" stroke="#f87171" stroke-width="1.4"/>
+          <text x="259" y="67" fill="#fecaca" font-size="8.4" font-weight="800" text-anchor="middle">Driver L298N</text>
+          <!-- Bánh & Caster -->
+          <circle cx="96" cy="108" r="18" fill="#18181b" stroke="#facc15" stroke-width="2.4"/>
+          <text x="96" y="111" fill="#fef08a" font-size="7.2" font-weight="800" text-anchor="middle">TT</text>
+          <circle cx="282" cy="108" r="12" fill="#475569" stroke="#cbd5e1" stroke-width="1.6"/>
+          <text x="282" y="111" fill="#f8fafc" font-size="6.4" font-weight="700" text-anchor="middle">Caster</text>
+          <line x1="16" y1="126" x2="364" y2="126" stroke="#64748b" stroke-width="1.6"/>
+          <text x="190" y="137" fill="#cbd5e1" font-size="8" text-anchor="middle">Trọng tâm dồn xuống Tầng 1 → xe bám sàn &amp; cua không lật</text>
+        </svg>`
+      },
+      tmount_assembly: {
+        cap: "So sánh lắp gá chữ T chuẩn vs lắp lệch gây trôi xe",
+        svg: `<svg viewBox="0 0 380 128" aria-label="So sánh lắp gá chữ T">
+          <rect x="8" y="10" width="176" height="108" rx="8" fill="#1b2c21" stroke="#4ade80" stroke-width="1.5"/>
+          <text x="96" y="28" fill="#86efac" font-size="9.5" font-weight="800" text-anchor="middle">✓ LẮP CHUẨN (SONG SONG 0°)</text>
+          <rect x="58" y="42" width="76" height="44" rx="8" fill="#334155" stroke="#cbd5e1" stroke-width="1.3"/>
+          <rect x="44" y="48" width="11" height="32" rx="3" fill="#18181b" stroke="#facc15" stroke-width="1.4"/>
+          <rect x="137" y="48" width="11" height="32" rx="3" fill="#18181b" stroke="#facc15" stroke-width="1.4"/>
+          <text x="96" y="104" fill="#dcfce7" font-size="8.2" text-anchor="middle">Cùng PWM → xe chạy thẳng tắp</text>
+          <rect x="196" y="10" width="176" height="108" rx="8" fill="#311d1d" stroke="#f87171" stroke-width="1.5"/>
+          <text x="284" y="28" fill="#fca5a5" font-size="9.5" font-weight="800" text-anchor="middle">✕ SIẾT LỆCH ỐC GÁ CHỮ T</text>
+          <rect x="246" y="42" width="76" height="44" rx="8" fill="#334155" stroke="#cbd5e1" stroke-width="1.3"/>
+          <rect x="232" y="48" width="11" height="32" rx="3" fill="#18181b" stroke="#f87171" stroke-width="1.4" transform="rotate(-11 237 64)"/>
+          <rect x="325" y="48" width="11" height="32" rx="3" fill="#18181b" stroke="#facc15" stroke-width="1.4"/>
+          <text x="284" y="104" fill="#fecaca" font-size="8.2" text-anchor="middle">Bánh xéo → xe tự dạt 1 bên</text>
+        </svg>`
+      },
+      tt_gearbox: {
+        cap: "Nguyên lý hộp số giảm tốc 1:48 bên trong Motor TT vàng",
+        svg: `<svg viewBox="0 0 380 122" aria-label="Hộp số giảm tốc 1:48">
+          <defs><marker id="arw-g" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#facc15"/></marker></defs>
+          <rect x="8" y="24" width="102" height="62" rx="8" fill="#312724" stroke="#94a3b8" stroke-width="1.4"/>
+          <text x="59" y="46" fill="#e2e8f0" font-size="9.4" font-weight="800" text-anchor="middle">Lõi Motor DC</text>
+          <text x="59" y="61" fill="#fde047" font-size="8.4" text-anchor="middle">Quay rất nhanh</text>
+          <text x="59" y="75" fill="#cbd5e1" font-size="8" text-anchor="middle">Lực kéo yếu</text>
+          <line x1="110" y1="55" x2="132" y2="55" stroke="#facc15" stroke-width="2" marker-end="url(#arw-g)"/>
+          <rect x="134" y="18" width="112" height="74" rx="8" fill="#423215" stroke="#facc15" stroke-width="1.6"/>
+          <text x="190" y="40" fill="#fef08a" font-size="9.5" font-weight="800" text-anchor="middle">Hộp số nhựa 1:48</text>
+          <circle cx="164" cy="64" r="10" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="3 2"/>
+          <circle cx="188" cy="64" r="14" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="4 2"/>
+          <circle cx="218" cy="64" r="12" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2"/>
+          <line x1="246" y1="55" x2="268" y2="55" stroke="#facc15" stroke-width="2" marker-end="url(#arw-g)"/>
+          <rect x="270" y="24" width="102" height="62" rx="8" fill="#1b2c21" stroke="#4ade80" stroke-width="1.5"/>
+          <text x="321" y="46" fill="#86efac" font-size="9.4" font-weight="800" text-anchor="middle">Trục ra Bánh xe</text>
+          <text x="321" y="61" fill="#dcfce7" font-size="8.4" text-anchor="middle">Tốc độ ÷ 48</text>
+          <text x="321" y="75" fill="#4ade80" font-size="8.3" font-weight="700" text-anchor="middle">Mô-men kéo × 48</text>
+          <text x="190" y="111" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Nhờ 1:48, xe đề-pa khỏe từ 0 mà không cần hộp số rời</text>
+        </svg>`
+      },
+      wall_flowchart: {
+        cap: "Lưu đồ if / else chuẩn cho thuật toán Bám tường Trái (Gợi ý BTVN 3)",
+        svg: `<svg viewBox="0 0 380 148" aria-label="Lưu đồ quyết định bám tường trái">
+          <defs><marker id="arw-wf" markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3.25" orient="auto"><path d="M0,0 L6.5,3.25 L0,6.5 z" fill="#f3b98f"/></marker></defs>
+          <rect x="8" y="12" width="104" height="36" rx="7" fill="#1e3a4c" stroke="#38bdf8" stroke-width="1.4"/>
+          <text x="60" y="34" fill="#e0f2fe" font-size="9" font-weight="800" text-anchor="middle">Đọc dF &amp; dL (cm)</text>
+          <line x1="112" y1="30" x2="132" y2="30" stroke="#f3b98f" stroke-width="1.6" marker-end="url(#arw-wf)"/>
+          <rect x="134" y="10" width="112" height="40" rx="7" fill="#312724" stroke="#f97316" stroke-width="1.5"/>
+          <text x="190" y="28" fill="#fdba74" font-size="8.8" font-weight="800" text-anchor="middle">dF &lt; 15 cm?</text>
+          <text x="190" y="42" fill="#cbd5e1" font-size="7.8" text-anchor="middle">(Gặp tường trước)</text>
+          <line x1="246" y1="30" x2="270" y2="30" stroke="#4ade80" stroke-width="1.6" marker-end="url(#arw-wf)"/>
+          <text x="258" y="23" fill="#86efac" font-size="7.5" font-weight="700" text-anchor="middle">Đúng</text>
+          <rect x="272" y="12" width="100" height="36" rx="7" fill="#3f271e" stroke="#f97316" stroke-width="1.4"/>
+          <text x="322" y="34" fill="#fed7aa" font-size="8.8" font-weight="800" text-anchor="middle">Rẽ Phải 90°</text>
+          <line x1="190" y1="50" x2="190" y2="66" stroke="#f87171" stroke-width="1.5" marker-end="url(#arw-wf)"/>
+          <text x="204" y="61" fill="#fca5a5" font-size="7.5" font-weight="700">Sai</text>
+          <rect x="134" y="68" width="112" height="38" rx="7" fill="#312724" stroke="#facc15" stroke-width="1.5"/>
+          <text x="190" y="85" fill="#fde047" font-size="8.8" font-weight="800" text-anchor="middle">dL &gt; 28 cm?</text>
+          <text x="190" y="99" fill="#cbd5e1" font-size="7.8" text-anchor="middle">(Bên Trái mở lối)</text>
+          <line x1="246" y1="87" x2="270" y2="87" stroke="#4ade80" stroke-width="1.6" marker-end="url(#arw-wf)"/>
+          <text x="258" y="80" fill="#86efac" font-size="7.5" font-weight="700" text-anchor="middle">Đúng</text>
+          <rect x="272" y="69" width="100" height="36" rx="7" fill="#1b2c21" stroke="#4ade80" stroke-width="1.4"/>
+          <text x="322" y="91" fill="#dcfce7" font-size="8.8" font-weight="800" text-anchor="middle">Bám cua Trái</text>
+          <line x1="190" y1="106" x2="190" y2="117" stroke="#f87171" stroke-width="1.5" marker-end="url(#arw-wf)"/>
+          <rect x="44" y="118" width="292" height="24" rx="6" fill="#231c19" stroke="#38bdf8" stroke-width="1.3"/>
+          <text x="190" y="133" fill="#bae6fd" font-size="8.4" font-weight="700" text-anchor="middle">Sai → Giữ dL ≈ 12 cm: dL&lt;9 dạt Phải · dL&gt;15 ép Trái · còn lại Tiến</text>
+        </svg>`
+      },
       maze_algo: {
         cap: "So sánh 3 chiến lược dẫn đường trong mê cung 3D",
         svg: `<svg viewBox="0 0 380 120" aria-label="So sánh thuật toán mê cung">
           <rect x="8" y="18" width="114" height="82" rx="8" fill="#312724" stroke="#f97316" stroke-width="1.5"/>
           <text x="65" y="40" fill="#fdba74" font-size="10" font-weight="800" text-anchor="middle">Bám Trái / Phải</text>
-          <text x="65" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Luôn ưu tiên 1 vách</text>
-          <text x="65" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Đơn giản · Dễ cài</text>
-          <text x="65" y="88" fill="#fbbf24" font-size="8" text-anchor="middle">Bám tường</text>
+          <text x="65" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Chỉ dùng 2 cảm biến</text>
+          <text x="65" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Tắt bên đối diện</text>
+          <text x="65" y="88" fill="#fbbf24" font-size="8" text-anchor="middle">Bám 1 vách</text>
           <rect x="133" y="18" width="114" height="82" rx="8" fill="#312724" stroke="#4ade80" stroke-width="1.5"/>
           <text x="190" y="40" fill="#86efac" font-size="10" font-weight="800" text-anchor="middle">Bám Thẳng</text>
-          <text x="190" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Giữ giữa hành lang</text>
+          <text x="190" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Dùng cả 3 cảm biến</text>
           <text x="190" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Sai số dR − dL → ổn định</text>
           <text x="190" y="88" fill="#4ade80" font-size="8" text-anchor="middle">Hạn chế lắc xe</text>
           <rect x="258" y="18" width="114" height="82" rx="8" fill="#1e2d3b" stroke="#38bdf8" stroke-width="1.6"/>
-          <text x="315" y="40" fill="#7dd3fc" font-size="10" font-weight="800" text-anchor="middle">Flood-Fill (BFS)</text>
-          <text x="315" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Tìm đường ngắn nhất</text>
-          <text x="315" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Tối ưu 8 hướng</text>
-          <text x="315" y="88" fill="#38bdf8" font-size="8" text-anchor="middle">Vẽ lộ trình 3D</text>
+          <text x="315" y="40" fill="#7dd3fc" font-size="10" font-weight="800" text-anchor="middle">Frontier (Mù)</text>
+          <text x="315" y="58" fill="#e2e8f0" font-size="8.5" text-anchor="middle">Online SLAM + BFS</text>
+          <text x="315" y="73" fill="#cbd5e1" font-size="8.2" text-anchor="middle">Không biết trước đích</text>
+          <text x="315" y="88" fill="#38bdf8" font-size="8" text-anchor="middle">Quét biên chưa mở</text>
         </svg>`
       }
     };
@@ -2654,12 +2943,29 @@
           <tbody>${item.compareTable.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>
         </table></div>`
       : "";
-    const codeHtml = item.code
+    const hasTabs = Array.isArray(item.codeTabs) && item.codeTabs.length > 0;
+    const codeHtml = hasTabs
       ? `<div class="lm-code-wrap">
-          <div class="code-toolbar"><span>Code minh họa</span><button type="button" id="btn-lm-copy">Sao chép</button></div>
-          <pre><code>${escapeHtml(item.code)}</code></pre>
+          <div class="code-toolbar">
+            <div class="lm-code-tabs">
+              ${item.codeTabs
+                .map(
+                  (ct, ti) =>
+                    `<button type="button" class="lm-code-tab${ti === 0 ? " is-active" : ""}" data-codetab="${ti}">${ct.label}</button>`
+                )
+                .join("")}
+            </div>
+            <button type="button" id="btn-lm-copy">Sao chép</button>
+          </div>
+          <div class="lm-code-note" id="lm-code-note">${item.codeTabs[0].note || ""}</div>
+          <pre><code id="lm-code-pre">${escapeHtml(item.codeTabs[0].code)}</code></pre>
         </div>`
-      : "";
+      : item.code
+        ? `<div class="lm-code-wrap">
+            <div class="code-toolbar"><span>Code minh họa</span><button type="button" id="btn-lm-copy">Sao chép</button></div>
+            <pre><code id="lm-code-pre">${escapeHtml(item.code)}</code></pre>
+          </div>`
+        : "";
     const calloutHtml = item.callout
       ? `<div class="lm-callout"><strong>${item.callout.title}</strong>${item.callout.text}</div>`
       : "";
@@ -2718,10 +3024,27 @@
         if (q) openLightbox(q.img, `${q.title} — ${q.url}`);
       });
     });
+    let activeCodeText = hasTabs ? item.codeTabs[0].code : item.code || "";
+    if (hasTabs) {
+      const tabBtns = Array.from(lmBodyEl.querySelectorAll("[data-codetab]"));
+      const noteEl = lmBodyEl.querySelector("#lm-code-note");
+      const preEl = lmBodyEl.querySelector("#lm-code-pre");
+      tabBtns.forEach((tb) => {
+        tb.addEventListener("click", () => {
+          const ti = Number(tb.dataset.codetab);
+          const ct = item.codeTabs[ti];
+          if (!ct) return;
+          activeCodeText = ct.code;
+          tabBtns.forEach((b) => b.classList.toggle("is-active", b === tb));
+          if (noteEl) noteEl.textContent = ct.note || "";
+          if (preEl) preEl.textContent = ct.code;
+        });
+      });
+    }
     const cpBtn = lmBodyEl.querySelector("#btn-lm-copy");
-    if (cpBtn && item.code) {
+    if (cpBtn && activeCodeText) {
       cpBtn.addEventListener("click", () => {
-        navigator.clipboard?.writeText(item.code);
+        navigator.clipboard?.writeText(activeCodeText);
         cpBtn.textContent = "Đã chép!";
         setTimeout(() => {
           cpBtn.textContent = "Sao chép";

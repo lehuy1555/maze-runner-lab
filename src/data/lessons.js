@@ -224,15 +224,46 @@ analogWrite(5, 255); // 100% -> 5.0V (Tối đa)`
           "Cách 2 (cờ): Biến đếm count & bool done trong loop().",
           "Đủ 2 nhịp: HIGH → delay → LOW → delay mới thấy chớp."
         ],
-        code: `const int LED_PIN = 11;
+        codeTabs: [
+          {
+            label: "Cách 1: for trong setup()",
+            note: "Gọn nhất: vòng lặp for chạy đúng 5 lần lúc khởi động rồi dừng hẳn (loop() để trống).",
+            code: `const int LED_PIN = 11;
 void setup() {
+  Serial.begin(9600);
   pinMode(LED_PIN, OUTPUT);
-  for (int i = 0; i < 5; i++) {
-    digitalWrite(LED_PIN, HIGH); delay(400);
-    digitalWrite(LED_PIN, LOW);  delay(400);
+  for (int i = 1; i <= 5; i++) {
+    digitalWrite(LED_PIN, HIGH); delay(500);
+    digitalWrite(LED_PIN, LOW);  delay(500);
+    Serial.println(i);
   }
+  Serial.println("Đã xong 5 lần!");
 }
-void loop() {}`,
+void loop() {}`
+          },
+          {
+            label: "Cách 2: Cờ bool done (loop)",
+            note: "Dùng biến đếm count + cờ bool done để chạy hữu hạn bên trong vòng lặp vô tận loop().",
+            code: `int count = 1;
+const int LED_PIN = 11;
+bool done = false; // Cờ kiểm tra đã xong chưa
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PIN, OUTPUT);
+}
+void loop() {
+  if (!done && count <= 5) {
+    digitalWrite(LED_PIN, HIGH); delay(500);
+    digitalWrite(LED_PIN, LOW);  delay(500);
+    Serial.print("Đã xong "); Serial.print(count); Serial.println(" lần");
+    count++;
+  } else {
+    done = true; // Khóa lại, không nháy nữa
+  }
+}`
+          }
+        ],
         callout: {
           title: "Lưu ý đấu LED thật",
           text: "Chân dài (+) nối D11 qua trở <b>220 Ω</b>; chân ngắn (−) nối GND để không cháy LED."
@@ -444,6 +475,7 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
         tag: "2 Tầng",
         slides: "",
         title: "Cấu trúc khung 2 tầng",
+        diagram: "chassis_layers",
         images: [
           { src: "./assets/slides/car_cad.png", caption: "Bản vẽ CAD phân tầng T1 (nặng) & T2 (logic)" }
         ],
@@ -453,12 +485,21 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
           "Tầng 2 (Trên): Arduino Uno R3 & Breadboard 400 lỗ.",
           "Cọc đồng M3: Giữ khoảng hở 35–40 mm luồn dây.",
           "Trọng tâm thấp: Xe bám sàn tốt, ít trượt khi cua."
-        ]
+        ],
+        compareTable: {
+          headers: ["Tầng", "Linh kiện đặt trên", "Lý do bố trí"],
+          rows: [
+            ["Tầng 1 (Dưới)", "Pin 18650, L298N, 2× Motor TT", "Nặng → hạ thấp trọng tâm"],
+            ["Mũi xe T1", "3× HC-SR04 (góc ±42° / 0°)", "Quét sát vách gỗ mê cung"],
+            ["Tầng 2 (Trên)", "Arduino Uno R3, Breadboard", "Thoáng, cách nhiễu & dễ nạp code"]
+          ]
+        }
       },
       {
         tag: "Khung xe",
         slides: "",
         title: "Mica & Cọc đồng M3",
+        diagram: "tmount_assembly",
         images: [
           { src: "./assets/slides/chassis_newe.jpg", caption: "Tấm Mica cắt laser & bộ trụ đồng M3" }
         ],
@@ -468,12 +509,17 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
           "Trụ đồng M3: Cố định cứng 2 tầng, dễ tháo sửa.",
           "Gá chữ T motor: Siết đều 2 bên để bánh không xéo.",
           "Đi dây gọn: Luồn qua khe giữa thân xe."
-        ]
+        ],
+        callout: {
+          title: "Lỗi cơ khí hay làm xe đi lệch",
+          text: "Siết lệch ốc gá chữ T hoặc <b>chưa bóc lớp giấy nâu Mica</b> làm 2 bánh không song song 0°, khiến xe tự dạt dù đặt cùng PWM."
+        }
       },
       {
         tag: "Động cơ",
         slides: "",
         title: "Motor DC giảm tốc TT",
+        diagram: "tt_gearbox",
         images: [
           { src: "./assets/slides/tt_motor.jpg", caption: "Động cơ vàng TT tỉ số truyền 1:48" }
         ],
@@ -483,12 +529,17 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
           "Tỉ số truyền 1:48: Đủ mô-men kéo cả xe 2 tầng.",
           "Hàn tụ / dây chắc: Tránh tuột dây khi rung lắc.",
           "Đảo chiều: Chỉ cần đảo cực điện từ OUT1–4."
-        ]
+        ],
+        callout: {
+          title: "Mẹo bảo vệ lá đồng motor TT",
+          text: "Lá đồng hàn dây rất giòn: sau khi hàn nên cố định dây bằng <b>dây rút hoặc keo nến</b> vào thân nhựa vàng để tránh gãy chân."
+        }
       },
       {
         tag: "Di chuyển",
         slides: "",
         title: "Bánh xe & Lái vi sai",
+        widget: "diff_drive",
         images: [
           { src: "./assets/slides/wheel_yellow.jpg", caption: "2 bánh gai chủ động + bánh caster đa hướng" }
         ],
@@ -498,7 +549,16 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
           "Cua mềm: 1 bánh nhanh, 1 bánh chậm hơn.",
           "Xoay tại chỗ: 2 bánh quay ngược chiều nhau.",
           "Bánh caster: Đỡ mũi xe, giảm ma sát khi rẽ."
-        ]
+        ],
+        compareTable: {
+          headers: ["Chuyển động", "Bánh Trái (vL)", "Bánh Phải (vR)"],
+          rows: [
+            ["Đi thẳng", "+180 (Tiến)", "+180 (Tiến)"],
+            ["Cua mềm Trái", "+90 (Chậm)", "+180 (Nhanh)"],
+            ["Xoay tại chỗ Trái", "−160 (Lùi)", "+160 (Tiến)"],
+            ["Xoay tại chỗ Phải", "+160 (Tiến)", "−160 (Lùi)"]
+          ]
+        }
       }
     ],
     gallery: []
@@ -540,19 +600,34 @@ analogWrite(5, 160);                          // Tốc độ ~63%`
         ]
       },
       {
-        tag: "Chia nguồn",
+        tag: "Thực chiến",
         slides: "",
-        title: "Breadboard 400 lỗ",
+        title: "Sụt áp L298N (~2V) & Bắt bệnh thực tế",
+        widget: "power_drop",
         images: [
-          { src: "./assets/slides/breadboard.jpg", caption: "Thanh (+) đỏ và (−) xanh chạy dọc 2 mép" }
+          { src: "./assets/slides/l298n_wiring.png", caption: "Đối chiếu nhanh luồng nguồn & Mass chung khi bắt bệnh" }
         ],
-        analogy: "Breadboard là ổ cắm nối dài mini giúp cắm dây không cần hàn thiếc, dễ sửa khi debug.",
+        analogy: "L298N dùng transistor BJT nên tự “ăn bớt” ~1.8–2.1V: Pin 7.4V vào nhưng motor chỉ nhận thực ~5.4V!",
         bullets: [
-          "2 mép dọc: Thanh Đỏ (+) 5V & Xanh (−) GND.",
-          "Rãnh giữa: 5 lỗ cùng hàng ngang nối thông nhau.",
-          "Không cần hàn: Cắm/rút nhanh dây cảm biến & LED.",
-          "Dán gọn Tầng 2: Ngắn đường dây tới 3 mắt siêu âm."
-        ]
+          "Sụt áp cầu H: Pin đầy 8.4V → motor còn ~6.4V; pin yếu 6.5V → xe đứng im.",
+          "Quay không tải OK: Nhấc bánh quay tít, đặt xuống sàn gồng tải sụt áp đứng.",
+          "Uno tự reset: Dòng đề-pa motor kéo tụt áp pin dưới mức 78M05 ổn áp.",
+          "Cấu trúc Breadboard: Xem lại sơ đồ X-Ray ở Module 01 (thẻ 6)."
+        ],
+        compareTable: {
+          headers: ["Triệu chứng lỗi", "Nguyên nhân thường gặp", "Cách sửa nhanh (30s)"],
+          rows: [
+            ["Bánh quay trên không, xuống sàn đứng im", "Pin yếu (<6.8V) + sụt áp ~2V L298N", "Sạc đầy pin 2S (>7.8V), tăng PWM ≥140"],
+            ["Uno tự reset / đèn nháy khi xe đề-pa", "Pin tụt áp hoặc thiếu tụ lọc nguồn", "Sạc pin đầy, tách bớt xung tăng tốc đột ngột"],
+            ["Gọi tien() nhưng 1 bánh tiến, 1 bánh lùi", "Đấu ngược cực dây OUT của 1 motor", "Đổi chỗ 2 dây OUT bên quay ngược (hoặc đảo IN)"],
+            ["Serial báo toàn 0 cm hoặc 400 cm", "Echo khai báo nhầm OUTPUT / quên check d==0", "Đặt pinMode(echo, INPUT) + if(d==0) return 400"],
+            ["Cắm USB không thấy cổng COM", "Thiếu driver CH340 / cáp chỉ sạc", "Cài lại driver CH340, đổi cáp dữ liệu"]
+          ]
+        },
+        callout: {
+          title: "Mẹo đo kiểm nhanh bằng đồng hồ VOM",
+          text: "Đo 2 cực pin phải đạt <b>≥ 7.4V</b> (đầy ~8.4V) và kiểm tra thông mạch giữa <b>Pin (−), L298N GND, Uno GND</b> trước khi chạy."
+        }
       },
       {
         tag: "Dây cắm",
@@ -638,6 +713,45 @@ delay(30);`
             ["Trémaux (DFS)", "Không", "Đánh dấu ngã rẽ, hợp Uno"]
           ]
         }
+      },
+      {
+        tag: "3 BTVN",
+        slides: "",
+        title: "Lưu đồ Logic & Tổng hợp 3 BTVN",
+        diagram: "wall_flowchart",
+        images: [
+          { src: "./assets/slides/maze_map.png", caption: "Sơ đồ mê cung dùng để viết kịch bản logic cho BTVN 3" }
+        ],
+        analogy: "Vẽ rõ lưu đồ if / else trước khi code giúp bạn bắt đúng trường hợp rẽ trái, gặp tường trước và ngõ cụt.",
+        bullets: [
+          "BTVN 1 (Code): Đọc đủ 3 mắt Trái–Trước–Phải và in ra Serial Monitor.",
+          "BTVN 2 (Lắp ráp): Lắp đủ Uno + L298N + 2 Motor + 3 Cảm biến chạy song song.",
+          "BTVN 3 (Logic): Viết 1 file Docs mô tả lưu đồ & cách xử lý từng góc cua.",
+          "Kiểm tra chéo: Chạy thử ngay trên Giả lập Xe 3D để tối ưu ngưỡng."
+        ],
+        compareTable: {
+          headers: ["Bài", "Yêu cầu bắt buộc", "Sản phẩm nộp"],
+          rows: [
+            ["BTVN 1", "Code đọc 3 cảm biến L / F / R", "File .ino + ảnh Serial Monitor"],
+            ["BTVN 2", "Lắp full xe, các linh kiện chạy đồng thời", "Video quay xe hoạt động song song"],
+            ["BTVN 3", "Logic thuật toán giải mê cung (vd: bám trái)", "1 file Docs có lưu đồ & giải thích"]
+          ]
+        },
+        code: `// Khung code tổng hợp gợi ý BTVN 1 + 2 + 3 (Bám tường Trái)
+const int ENA = 5, ENB = 6, IN1 = 8, IN2 = 9, IN3 = 10, IN4 = 11;
+const int TRIG_L = 2, ECHO_L = A1;
+const int TRIG_F = 3, ECHO_F = A0;
+
+void loop() {
+  float dL = readDistanceCm(TRIG_L, ECHO_L);
+  float dF = readDistanceCm(TRIG_F, ECHO_F);
+  if (dF < 15)      rePhai(150);        // Gặp tường trước
+  else if (dL > 28) reTrai(145);        // Trái mở lối
+  else if (dL < 9)  setMotor(160, 120); // Sát trái -> chỉnh phải
+  else if (dL > 15) setMotor(120, 160); // Xa trái -> ép trái
+  else              tien(150);          // Đẹp -> đi thẳng
+  delay(30);
+}`
       },
       {
         tag: "Thi đấu",
