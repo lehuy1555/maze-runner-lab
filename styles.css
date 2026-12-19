@@ -1648,6 +1648,54 @@ html, body {
   margin-bottom: 11px;
 }
 
+.mod-overview-box {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--card-line);
+  background: var(--surface-sunken);
+  margin-bottom: 10px;
+}
+
+.mod-overview-box__title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+  margin-bottom: 5px;
+}
+
+.mod-overview-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.gallery-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 7px;
+  flex-wrap: wrap;
+}
+
+.gallery-section-head span {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-strong);
+}
+
+.gallery-section-head small {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
 .gallery-card {
   display: flex;
   flex-direction: column;
@@ -1945,6 +1993,44 @@ html, body {
   color: var(--ink-strong);
   border-bottom: 1px solid var(--line);
   flex-shrink: 0;
+}
+
+.lesson-modal__topics {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sunken);
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: thin;
+}
+
+.lm-topic-pill {
+  border: 1px solid var(--card-line);
+  background: var(--surface);
+  color: var(--ink-muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.lm-topic-pill:hover {
+  border-color: var(--accent);
+  color: var(--ink-strong);
+}
+
+.lm-topic-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
 }
 
 .lesson-modal__body {
@@ -3070,6 +3156,122 @@ html, body {
 .lm-callout strong {
   display: block;
   margin-bottom: 2px;
+}
+
+.lm-deepdive {
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--card-line);
+  background: var(--surface-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lm-deepdive__title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent-ink);
+  letter-spacing: 0.01em;
+}
+
+.lm-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lm-step-item {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.lm-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.lm-step-content {
+  font-size: 12.2px;
+  line-height: 1.44;
+  color: var(--ink);
+}
+
+.lm-step-content strong {
+  color: var(--ink-strong);
+  display: block;
+  margin-bottom: 1px;
+  font-size: 12.3px;
+}
+
+.lm-step-content code,
+.lm-code-explain__row code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  background: var(--inline-code-bg);
+  color: var(--accent-ink);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.lm-code-explain {
+  border-radius: 10px;
+  border: 1px solid var(--card-line);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+.lm-code-explain__head {
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--card-line);
+}
+
+.lm-code-explain__row {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.9fr) minmax(0, 1.5fr);
+  gap: 8px;
+  padding: 7px 10px;
+  font-size: 11.8px;
+  line-height: 1.4;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+
+.lm-code-explain__row:last-child {
+  border-bottom: none;
+}
+
+.lm-code-explain__row code {
+  word-break: break-word;
+  white-space: pre-wrap;
+  display: inline-block;
+}
+
+@media (max-width: 560px) {
+  .lesson-modal__topics {
+    padding: 7px 12px;
+  }
+  .lm-code-explain__row {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
 }
 
 .lesson-modal__foot {

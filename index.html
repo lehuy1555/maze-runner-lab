@@ -1,10 +1,24 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-clarity-unmask="true">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Maze Runner — Giải phẫu Xe Robot Dò Mê Cung</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="canonical" href="https://lehuy1555.github.io/maze-runner-lab/" />
+  <link rel="stylesheet" id="clarity-abs-css" href="https://lehuy1555.github.io/maze-runner-lab/styles.css" />
+  <link rel="stylesheet" id="local-rel-css" href="./styles.css" />
+  <script>
+    (function () {
+      var h = location.hostname;
+      if (h === "127.0.0.1" || h === "localhost" || location.protocol === "file:") {
+        var a = document.getElementById("clarity-abs-css");
+        if (a) a.remove();
+      } else if (h === "lehuy1555.github.io") {
+        var r = document.getElementById("local-rel-css");
+        if (r) r.remove();
+      }
+    })();
+  </script>
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
       c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -20,7 +34,7 @@
   <script src="./components/simulators.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
-<body>
+<body data-clarity-unmask="true">
   <div class="shell" id="app-shell">
     <!-- TOP HEADER -->
     <header class="header">
@@ -385,6 +399,7 @@
         <button id="btn-close-lesson-modal" class="lesson-modal__close" type="button" aria-label="Đóng bài giảng (Esc)">✕ Đóng</button>
       </div>
       <h2 class="lesson-modal__title" id="lm-title">Tiêu đề bài giảng</h2>
+      <div class="lesson-modal__topics" id="lm-topics" role="tablist" aria-label="Danh mục chủ đề trong module"></div>
       <div class="lesson-modal__body" id="lm-body"></div>
       <div class="lesson-modal__foot">
         <button id="btn-lm-prev" class="btn btn--ghost" type="button">◀ Chủ đề trước</button>
