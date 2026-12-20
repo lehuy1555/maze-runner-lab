@@ -353,7 +353,7 @@ float doKhoangCachCm(int chanTrig, int chanEcho) {
           name: "IC L298 & Tản nhiệt 7 cánh",
           badge: "2A / Kênh",
           photo: "./assets/slides/l298n_parts.jpg",
-          pos3d: [1.96, 1.28, 0.0],
+          pos3d: [2.20, 1.28, 0.0],
           shortDesc: "Chứa 2 cầu H công suất (vì chân Arduino chỉ cấp tối đa 40 mA).",
           spec: "Max 2A/kênh · Đảo cực 2 motor"
         },
@@ -363,7 +363,7 @@ float doKhoangCachCm(int chanTrig, int chanEcho) {
           name: "Ổn áp 78M05 & Jumper 5V",
           badge: "Hạ áp 5V",
           photo: "./assets/slides/l298n_parts.jpg",
-          pos3d: [1.50, 0.88, -0.22],
+          pos3d: [1.48, 0.88, 0.14],
           shortDesc: "Hạ áp Pin 7.4–12V xuống 5V nuôi Arduino khi gắn Jumper 5V.",
           spec: "In ≤ 12V → Out 5V ổn định"
         },
@@ -383,7 +383,7 @@ float doKhoangCachCm(int chanTrig, int chanEcho) {
           name: "Chân ENA, IN1–4, ENB",
           badge: "PWM + Chiều",
           photo: "./assets/slides/l298n_pins.jpg",
-          pos3d: [1.26, 0.88, 0.10],
+          pos3d: [1.26, 0.92, -0.28],
           shortDesc: "Tháo nắp jumper ENA/ENB để cắm PWM D5/D6; IN1–4 cắm D8–D11.",
           spec: "ENA=D5 · ENB=D6 · IN1–4=D8–D11"
         }
@@ -691,7 +691,7 @@ void rePhai(int v = 140) {
           name: "Đế Pin & Công tắc KCD11",
           badge: "Tầng 1 giữa",
           photo: "./assets/slides/batt_holder.jpg",
-          pos3d: [-0.98, 0.84, 0.62],
+          pos3d: [-0.56, 0.86, 0.60],
           shortDesc: "Luôn tắt công tắc pin khi cắm USB nạp code để tránh xe tự chạy.",
           spec: "Đỏ (+) → 12V | Đen (-) → GND"
         },
