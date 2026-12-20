@@ -13,9 +13,9 @@ window.MAZEBOT_WIRES = [
     toLabel: "L298N [12V]",
     role: "Cấp nguồn công suất 7.4V–8.4V từ 2 cell 18650 qua công tắc vào cọc 12V của cầu H L298N.",
     codeHint: "// Nguồn động lực (≤ 12V khi còn cắm Jumper 5V)",
-    start: { group: "batt", local: [0.42, 0.25, 0.60], normal: [0, 1, 0] },
-    vias: [[0.10, 0.80, 0.44, 0.22], [0.78, 0.82, 0.44, 0.35]],
-    end: { group: "l298n", local: [-0.56, 0.32, 0.50], normal: [0, 1, 0] }
+    start: { group: "batt", local: [0.42, 0.25, 0.60], normal: [0, 1, 0], ferrule: true },
+    vias: [[0.10, 0.82, 0.56, 0.22], [0.82, 0.82, 0.553, 0.35]],
+    end: { group: "l298n", local: [-0.69, 0.17, 0.553], normal: [-1, 0, 0], ferrule: true }
   },
   {
     id: "W02",
@@ -30,9 +30,9 @@ window.MAZEBOT_WIRES = [
     toLabel: "L298N [GND]",
     role: "Đường hồi dòng chính từ cầu H L298N về cực âm (-) của bộ pin 18650.",
     codeHint: "// Nối chung cực âm Pin với L298N",
-    start: { group: "batt", local: [0.54, 0.28, 0.24], normal: [1, 0.25, 0] },
-    vias: [[0.15, 0.78, 0.30, 0.25], [0.78, 0.80, 0.32, 0.35]],
-    end: { group: "l298n", local: [-0.56, 0.32, 0.34], normal: [0, 1, 0] }
+    start: { group: "batt", local: [0.54, 0.28, 0.24], normal: [1, 0.25, 0], ferrule: true },
+    vias: [[0.15, 0.80, 0.34, 0.25], [0.82, 0.81, 0.372, 0.35]],
+    end: { group: "l298n", local: [-0.69, 0.155, 0.372], normal: [-1, 0, 0], ferrule: true }
   },
   {
     id: "W03",
@@ -47,9 +47,9 @@ window.MAZEBOT_WIRES = [
     toLabel: "Breadboard (+5V)",
     role: "Đưa điện áp +5V ổn định từ IC 78M05 trên L298N lên thanh nguồn đỏ Breadboard Tầng 2.",
     codeHint: "// Yêu cầu gắn Jumper 5V trên L298N",
-    start: { group: "l298n", local: [-0.56, 0.32, 0.18], normal: [0, 1, 0] },
-    vias: [[0.72, 1.02, 0.62, 0.45], [-0.22, 1.42, 0.68, 0.78]],
-    end: { group: "bb", local: [0.34, 0.16, 0.62], normal: [0, 1, 0] }
+    start: { group: "l298n", local: [-0.69, 0.17, 0.167], normal: [-1, 0, 0], ferrule: true },
+    vias: [[0.72, 1.00, 0.48, 0.45], [-0.22, 1.48, 0.58, 0.78]],
+    end: { group: "bb", local: [0.344, 0.16, 0.525], normal: [0, 1, 0] }
   },
   {
     id: "W04",
@@ -64,9 +64,9 @@ window.MAZEBOT_WIRES = [
     toLabel: "Breadboard (GND)",
     role: "Đồng bộ mức điện áp tham chiếu 0V giữa L298N (Tầng 1) với toàn bộ mạch Tầng 2.",
     codeHint: "// Bắt buộc nối chung GND để không loạn xung",
-    start: { group: "l298n", local: [-0.56, 0.32, 0.30], normal: [0, 1, 0] },
-    vias: [[0.68, 0.98, 0.72, 0.45], [-0.26, 1.40, 0.76, 0.78]],
-    end: { group: "bb", local: [0.34, 0.16, 0.74], normal: [0, 1, 0] }
+    start: { group: "l298n", local: [-0.69, 0.185, 0.348], normal: [-1, 0, 0], ferrule: true },
+    vias: [[0.68, 1.00, 0.64, 0.45], [-0.28, 1.46, 0.68, 0.78]],
+    end: { group: "bb", local: [0.284, 0.16, 0.625], normal: [0, 1, 0] }
   },
   {
     id: "W05",
@@ -81,7 +81,7 @@ window.MAZEBOT_WIRES = [
     toLabel: "Arduino [5V]",
     role: "Cấp nguồn 5V trực tiếp vào chân 5V của Arduino Uno R3 để xe tự chạy không cần dây USB.",
     codeHint: "// Cấp nguồn 5V đã qua ổn áp vào chân 5V",
-    start: { group: "bb", local: [0.34, 0.16, 0.48], normal: [0, 1, 0] },
+    start: { group: "bb", local: [0.344, 0.16, 0.375], normal: [0, 1, 0] },
     vias: [[-0.42, 1.80, 0.96, 1.25], [1.18, 1.86, 0.94, 1.35]],
     end: { group: "arduino", local: [0.148, 0.26, 0.66], normal: [0, 1, 0] }
   },
@@ -98,7 +98,7 @@ window.MAZEBOT_WIRES = [
     toLabel: "Arduino [GND]",
     role: "Khép kín mạch GND cho Arduino Uno R3 — thiếu dây này tín hiệu PWM/Digital sẽ mất chuẩn.",
     codeHint: "// Điểm tham chiếu 0V cho mọi chân I/O Arduino",
-    start: { group: "bb", local: [0.34, 0.16, 0.56], normal: [0, 1, 0] },
+    start: { group: "bb", local: [0.284, 0.16, 0.275], normal: [0, 1, 0] },
     vias: [[-0.38, 1.78, 1.02, 1.25], [1.12, 1.84, 1.00, 1.35]],
     end: { group: "arduino", local: [0.072, 0.26, 0.66], normal: [0, 1, 0] }
   },
@@ -116,9 +116,9 @@ window.MAZEBOT_WIRES = [
     toLabel: "Motor Trái (+)",
     role: "Cấp dòng công suất chiều thuận cho động cơ giảm tốc bánh trái.",
     codeHint: "digitalWrite(IN1, HIGH); // Kéo cực OUT1 lên +V",
-    start: { group: "l298n", local: [-0.11, 0.22, -0.66], normal: [0, 0, -1] },
-    vias: [[1.70, 0.96, -0.88, 0.30], [1.72, 0.95, -0.96, 0.25]],
-    end: { group: "motorL", local: [1.24, 0.11, -0.06], normal: [0, 1, 0] }
+    start: { group: "l298n", local: [-0.11, 0.17, -0.71], normal: [0, 0, -1], ferrule: true },
+    vias: [[1.70, 0.90, -0.90, 0.30], [1.72, 0.88, -0.96, 0.25]],
+    end: { group: "motorL", local: [1.24, 0.11, -0.06], normal: [0, 1, 0], ferrule: true }
   },
   {
     id: "W08",
@@ -132,9 +132,9 @@ window.MAZEBOT_WIRES = [
     toLabel: "Motor Trái (-)",
     role: "Cấp dòng chiều nghịch cho bánh trái; đổi 2 dây OUT1–OUT2 nếu bánh quay ngược.",
     codeHint: "digitalWrite(IN2, LOW); // Đảo cực để lùi bánh trái",
-    start: { group: "l298n", local: [0.11, 0.22, -0.66], normal: [0, 0, -1] },
-    vias: [[1.96, 0.84, -0.86, 0.30], [1.80, 0.70, -0.98, 0.25]],
-    end: { group: "motorL", local: [1.24, 0.11, 0.06], normal: [0, 1, 0] }
+    start: { group: "l298n", local: [0.11, 0.17, -0.71], normal: [0, 0, -1], ferrule: true },
+    vias: [[1.96, 0.84, -0.90, 0.30], [1.80, 0.72, -0.98, 0.25]],
+    end: { group: "motorL", local: [1.24, 0.11, 0.06], normal: [0, 1, 0], ferrule: true }
   },
   {
     id: "W09",
@@ -148,9 +148,9 @@ window.MAZEBOT_WIRES = [
     toLabel: "Motor Phải (+)",
     role: "Cấp dòng công suất chiều thuận cho động cơ giảm tốc bánh phải.",
     codeHint: "digitalWrite(IN3, HIGH); // Kéo cực OUT3 lên +V",
-    start: { group: "l298n", local: [-0.11, 0.22, 0.66], normal: [0, 0, 1] },
-    vias: [[1.70, 0.96, 0.88, 0.30], [1.72, 0.95, 0.96, 0.25]],
-    end: { group: "motorR", local: [1.24, 0.11, -0.06], normal: [0, 1, 0] }
+    start: { group: "l298n", local: [-0.11, 0.17, 0.71], normal: [0, 0, 1], ferrule: true },
+    vias: [[1.70, 0.90, 0.90, 0.30], [1.72, 0.88, 0.96, 0.25]],
+    end: { group: "motorR", local: [1.24, 0.11, -0.06], normal: [0, 1, 0], ferrule: true }
   },
   {
     id: "W10",
@@ -164,9 +164,9 @@ window.MAZEBOT_WIRES = [
     toLabel: "Motor Phải (-)",
     role: "Cấp dòng chiều nghịch cho bánh phải; đổi 2 dây OUT3–OUT4 nếu bánh quay ngược.",
     codeHint: "digitalWrite(IN4, LOW); // Đảo cực để lùi bánh phải",
-    start: { group: "l298n", local: [0.11, 0.22, 0.66], normal: [0, 0, 1] },
-    vias: [[1.96, 0.84, 0.86, 0.30], [1.80, 0.70, 0.98, 0.25]],
-    end: { group: "motorR", local: [1.24, 0.11, 0.06], normal: [0, 1, 0] }
+    start: { group: "l298n", local: [0.11, 0.17, 0.71], normal: [0, 0, 1], ferrule: true },
+    vias: [[1.96, 0.84, 0.90, 0.30], [1.80, 0.72, 0.98, 0.25]],
+    end: { group: "motorR", local: [1.24, 0.11, 0.06], normal: [0, 1, 0], ferrule: true }
   },
 
   // === 3. NHÓM ĐIỀU KHIỂN CẦU H L298N — BÓ CÁP 6 LÀN QUA KHE MICA BẮC (6 DÂY) ===
@@ -281,7 +281,7 @@ window.MAZEBOT_WIRES = [
     toLabel: "HC-SR04 Trái [VCC]",
     role: "Cấp điện áp 5V nuôi bộ phát và IC xử lý của cảm biến siêu âm bên trái.",
     codeHint: "// Chân VCC (5V DC) của HC-SR04 Trái",
-    start: { group: "bb", local: [-0.34, 0.16, -0.64], normal: [0, 1, 0] },
+    start: { group: "bb", local: [-0.344, 0.16, -0.575], normal: [0, 1, 0] },
     vias: [[-2.05, 1.56, -0.92, 0.85]],
     end: { group: "usLeft", local: [0.04, 0.34, -0.135], normal: [0, 1, 0] }
   },
@@ -330,7 +330,7 @@ window.MAZEBOT_WIRES = [
     toLabel: "HC-SR04 Trái [GND]",
     role: "Nối mass chung cho cảm biến siêu âm bên trái.",
     codeHint: "// Mass chung của HC-SR04 Trái",
-    start: { group: "bb", local: [-0.34, 0.16, -0.52], normal: [0, 1, 0] },
+    start: { group: "bb", local: [-0.284, 0.16, -0.525], normal: [0, 1, 0] },
     vias: [[-2.02, 1.52, -0.78, 0.85]],
     end: { group: "usLeft", local: [0.04, 0.34, 0.135], normal: [0, 1, 0] }
   },
@@ -349,7 +349,7 @@ window.MAZEBOT_WIRES = [
     toLabel: "HC-SR04 Trước [VCC]",
     role: "Cấp điện áp 5V nuôi cảm biến chính diện mũi xe.",
     codeHint: "// Chân VCC (5V DC) của HC-SR04 Trước",
-    start: { group: "bb", local: [-0.34, 0.16, -0.22], normal: [0, 1, 0] },
+    start: { group: "bb", local: [-0.344, 0.16, -0.075], normal: [0, 1, 0] },
     vias: [[-2.35, 1.52, -0.18, 0.80]],
     end: { group: "usFront", local: [0.04, 0.34, -0.135], normal: [0, 1, 0] }
   },
@@ -398,7 +398,7 @@ window.MAZEBOT_WIRES = [
     toLabel: "HC-SR04 Trước [GND]",
     role: "Nối mass chung cho cảm biến siêu âm mũi trước.",
     codeHint: "// Mass chung của HC-SR04 Trước",
-    start: { group: "bb", local: [-0.34, 0.16, 0.08], normal: [0, 1, 0] },
+    start: { group: "bb", local: [-0.284, 0.16, 0.075], normal: [0, 1, 0] },
     vias: [[-2.35, 1.50, 0.18, 0.80]],
     end: { group: "usFront", local: [0.04, 0.34, 0.135], normal: [0, 1, 0] }
   },
@@ -417,7 +417,7 @@ window.MAZEBOT_WIRES = [
     toLabel: "HC-SR04 Phải [VCC]",
     role: "Cấp điện áp 5V nuôi cảm biến siêu âm hông phải.",
     codeHint: "// Chân VCC (5V DC) của HC-SR04 Phải",
-    start: { group: "bb", local: [-0.34, 0.16, 0.42], normal: [0, 1, 0] },
+    start: { group: "bb", local: [-0.344, 0.16, 0.475], normal: [0, 1, 0] },
     vias: [[-2.02, 1.52, 0.72, 0.85]],
     end: { group: "usRight", local: [0.04, 0.34, -0.135], normal: [0, 1, 0] }
   },
@@ -466,7 +466,7 @@ window.MAZEBOT_WIRES = [
     toLabel: "HC-SR04 Phải [GND]",
     role: "Nối mass chung cho cảm biến siêu âm hông phải.",
     codeHint: "// Mass chung của HC-SR04 Phải",
-    start: { group: "bb", local: [-0.34, 0.16, 0.62], normal: [0, 1, 0] },
+    start: { group: "bb", local: [-0.284, 0.16, 0.625], normal: [0, 1, 0] },
     vias: [[-2.05, 1.50, 0.92, 0.85]],
     end: { group: "usRight", local: [0.04, 0.34, 0.135], normal: [0, 1, 0] }
   }

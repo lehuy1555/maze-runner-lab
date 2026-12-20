@@ -1305,8 +1305,8 @@
         const pin11Col = ledOn ? "#fb923c" : "#52525b";
         const unoLedL = ledOn ? "#facc15" : "#4b5563";
         const flowAnim = ledOn
-          ? `<circle r="3.2" fill="#fef08a"><animateMotion dur="0.7s" repeatCount="indefinite" path="M 118 76 C 148 76, 152 108, 198 108" /></circle>
-             <circle r="3" fill="#38bdf8"><animateMotion dur="0.8s" repeatCount="indefinite" path="M 294 128 C 294 176, 148 176, 118 148" /></circle>`
+          ? `<circle r="3.2" fill="#fef08a"><animateMotion dur="0.7s" repeatCount="indefinite" path="M 118 76 C 146 76, 148 97.5, 203.5 97.5" /></circle>
+             <circle r="3" fill="#38bdf8"><animateMotion dur="0.8s" repeatCount="indefinite" path="M 308.5 141.5 C 308.5 178, 148 178, 118 148" /></circle>`
           : "";
 
         let holes = "";
@@ -1350,32 +1350,38 @@
           ${holes}
           <text x="268" y="199" fill="#a8a29e" font-size="8.5" text-anchor="middle">Breadboard · D11 → R220Ω → LED (+) → GND</text>
 
-          <!-- Jumper D11 -> Resistor -->
-          <path d="M 118 76 C 148 76, 152 108, 198 108" stroke="${ledOn ? "#f97316" : "#c2410c"}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <!-- Jumper D11 -> Resistor (distinct holes on shared vertical strip) -->
+          <path d="M 118 76 C 146 76, 148 97.5, 203.5 97.5" stroke="${ledOn ? "#f97316" : "#c2410c"}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
 
           <!-- 220 Ohm Resistor (Red-Red-Brown-Gold) -->
-          <line x1="198" y1="108" x2="212" y2="108" stroke="#cbd5e1" stroke-width="2.2"/>
-          <rect x="212" y="100" width="38" height="16" rx="6" fill="#d6b48c" stroke="#92400e" stroke-width="0.9"/>
-          <rect x="218" y="100" width="4" height="16" fill="#dc2626"/>
-          <rect x="225" y="100" width="4" height="16" fill="#dc2626"/>
-          <rect x="232" y="100" width="4" height="16" fill="#78350f"/>
-          <rect x="241" y="100" width="3.5" height="16" fill="#eab308"/>
-          <line x1="250" y1="108" x2="274" y2="108" stroke="#cbd5e1" stroke-width="2.2"/>
-          <text x="231" y="94" fill="#57534e" font-size="8.5" font-weight="700" text-anchor="middle">220 Ω</text>
+          <circle cx="203.5" cy="97.5" r="2.8" fill="#f97316" stroke="#18181b" stroke-width="0.9"/>
+          <line x1="203.5" y1="110.5" x2="218" y2="110.5" stroke="#cbd5e1" stroke-width="2.2"/>
+          <circle cx="203.5" cy="110.5" r="2.4" fill="#cbd5e1" stroke="#334155" stroke-width="0.8"/>
+          <rect x="218" y="102.5" width="38" height="16" rx="6" fill="#d6b48c" stroke="#92410e" stroke-width="0.9"/>
+          <rect x="224" y="102.5" width="4" height="16" fill="#dc2626"/>
+          <rect x="231" y="102.5" width="4" height="16" fill="#dc2626"/>
+          <rect x="238" y="102.5" width="4" height="16" fill="#78350f"/>
+          <rect x="247" y="102.5" width="3.5" height="16" fill="#eab308"/>
+          <line x1="256" y1="110.5" x2="278.5" y2="110.5" stroke="#cbd5e1" stroke-width="2.2"/>
+          <circle cx="278.5" cy="110.5" r="2.4" fill="#cbd5e1" stroke="#334155" stroke-width="0.8"/>
+          <text x="237" y="96" fill="#57534e" font-size="8.5" font-weight="700" text-anchor="middle">220 Ω</text>
 
-          <!-- Jumper Resistor -> LED Anode -->
-          <line x1="274" y1="108" x2="274" y2="86" stroke="#cbd5e1" stroke-width="2.4"/>
-          <line x1="294" y1="128" x2="294" y2="86" stroke="#94a3b8" stroke-width="2.4"/>
+          <!-- Jumper Resistor -> LED Anode (distinct holes) -->
+          <line x1="278.5" y1="97.5" x2="278.5" y2="86" stroke="#cbd5e1" stroke-width="2.4"/>
+          <circle cx="278.5" cy="97.5" r="2.4" fill="#cbd5e1" stroke="#334155" stroke-width="0.8"/>
+          <line x1="308.5" y1="128.5" x2="308.5" y2="86" stroke="#94a3b8" stroke-width="2.4"/>
+          <circle cx="308.5" cy="128.5" r="2.4" fill="#94a3b8" stroke="#334155" stroke-width="0.8"/>
 
           <!-- Return GND Wire -->
-          <path d="M 294 128 C 294 176, 148 176, 118 148" stroke="#18181b" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <circle cx="308.5" cy="141.5" r="2.8" fill="#18181b" stroke="#94a3b8" stroke-width="0.9"/>
+          <path d="M 308.5 141.5 C 308.5 178, 148 178, 118 148" stroke="#18181b" stroke-width="3.2" fill="none" stroke-linecap="round"/>
 
           <!-- Red 5mm LED + Glow -->
-          <circle cx="284" cy="74" r="36" fill="url(#bb-led-glow)" opacity="${glowOp}"/>
-          <path d="M 269 86 L 269 70 A 15 15 0 0 1 299 70 L 299 86 Z" fill="${domeFill}" stroke="${domeStroke}" stroke-width="1.4"/>
-          <rect x="266" y="84" width="36" height="4" rx="1.5" fill="${domeFill}"/>
-          <text x="263" y="99" fill="#dc2626" font-size="8.5" font-weight="800" text-anchor="end">+</text>
-          <text x="305" y="99" fill="#334155" font-size="8.5" font-weight="800">−</text>
+          <circle cx="293.5" cy="74" r="36" fill="url(#bb-led-glow)" opacity="${glowOp}"/>
+          <path d="M 278.5 86 L 278.5 70 A 15 15 0 0 1 308.5 70 L 308.5 86 Z" fill="${domeFill}" stroke="${domeStroke}" stroke-width="1.4"/>
+          <rect x="275.5" y="84" width="36" height="4" rx="1.5" fill="${domeFill}"/>
+          <text x="272" y="99" fill="#dc2626" font-size="8.5" font-weight="800" text-anchor="end">+</text>
+          <text x="316" y="99" fill="#334155" font-size="8.5" font-weight="800">−</text>
           ${flowAnim}
         `;
       }

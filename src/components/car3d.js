@@ -314,40 +314,113 @@ window.CarStage = (function () {
   }
 
   function makeBreadboardTexture() {
+    // High-res 1024x512 mapped strictly to bbProper (Box 1.72 x 0.16 x 0.84 rotated Y=+90deg)
+    // After rotateY(+Math.PI/2): local +X maps to world -Z, local +Z maps to world +X.
+    // On Three.js BoxGeometry +Y face: u goes left->right along local +X (= -lz), v goes top->bottom along local +Z (= +lx).
     const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 256;
+    c.width = 1024;
+    c.height = 512;
     const ctx = c.getContext("2d");
+
+    const pxFromLz = (lz) => ((-lz / 1.72) + 0.5) * 1024;
+    const pyFromLx = (lx) => ((lx / 0.84) + 0.5) * 512;
+
+    // Warm matte white ABS body
     ctx.fillStyle = "#fbf7f2";
-    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillRect(0, 0, 1024, 512);
 
-    ctx.fillStyle = "#dc2626";
-    ctx.fillRect(18, 16, 476, 4);
-    ctx.fillRect(18, 236, 476, 4);
-    ctx.fillStyle = "#2563eb";
-    ctx.fillRect(18, 44, 476, 4);
-    ctx.fillRect(18, 208, 476, 4);
+    // Subtle outer border bevel line
+    ctx.strokeStyle = "#dfd6cc";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(4, 4, 1016, 504);
 
-    ctx.fillStyle = "#e2d9cf";
-    ctx.fillRect(12, 120, 488, 16);
+    // Power rail stripes (strictly separated: Red + outer at ±0.382, Blue - inner at ±0.246)
+    const drawRailStripe = (lx, color) => {
+      const y = pyFromLx(lx);
+      ctx.fillStyle = color;
+      ctx.fillRect(pxFromLz(0.76), y - 3.5, pxFromLz(-0.76) - pxFromLz(0.76), 7);
+    };
+    drawRailStripe(-0.382, "#dc2626"); // Front +5V (Red)
+    drawRailStripe(-0.246, "#2563eb"); // Front GND (Blue)
+    drawRailStripe(0.246, "#2563eb");  // Rear GND (Blue)
+    drawRailStripe(0.382, "#dc2626");  // Rear +5V (Red)
 
-    ctx.fillStyle = "#292524";
-    for (let col = 0; col < 30; col++) {
-      const x = 26 + col * 15.8;
-      if (col % 6 !== 5) {
-        ctx.fillRect(x, 24, 5, 5);
-        ctx.fillRect(x, 34, 5, 5);
-        ctx.fillRect(x, 217, 5, 5);
-        ctx.fillRect(x, 227, 5, 5);
+    // + / - polarity symbols at both ends of each rail
+    ctx.font = "bold 20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    [-0.79, 0.79].forEach((lzSign) => {
+      const sx = pxFromLz(lzSign);
+      ctx.fillStyle = "#dc2626";
+      ctx.fillText("+", sx, pyFromLx(-0.344));
+      ctx.fillText("+", sx, pyFromLx(0.344));
+      ctx.fillStyle = "#2563eb";
+      ctx.fillText("−", sx, pyFromLx(-0.284));
+      ctx.fillText("−", sx, pyFromLx(0.284));
+    });
+
+    // Center DIP isolation trench (lx in [-0.014, +0.014])
+    const tyTop = pyFromLx(-0.016);
+    const tyBot = pyFromLx(0.016);
+    ctx.fillStyle = "#e3d9cf";
+    ctx.fillRect(pxFromLz(0.84), tyTop, pxFromLz(-0.84) - pxFromLz(0.84), tyBot - tyTop);
+
+    // Subtle divider groove separating power rails from main tie-point grid
+    ctx.fillStyle = "#ece4dc";
+    [-0.222, 0.214].forEach((lxG) => {
+      ctx.fillRect(pxFromLz(0.80), pyFromLx(lxG), pxFromLz(-0.80) - pxFromLz(0.80), 4);
+    });
+
+    // Draw 30-column grid strictly matching lz(col) = -0.725 + (col - 1) * 0.050
+    const hole = (x, y, sz = 10) => {
+      ctx.fillStyle = "#57534e";
+      ctx.fillRect(x - sz * 0.5 - 1, y - sz * 0.5 - 1, sz + 2, sz + 2);
+      ctx.fillStyle = "#1c1917";
+      ctx.fillRect(x - sz * 0.5 + 0.5, y - sz * 0.5 + 0.5, sz - 1, sz - 1);
+    };
+
+    const frontRows = [-0.184, -0.146, -0.108, -0.070, -0.032]; // e..a
+    const rearRows = [0.032, 0.070, 0.108, 0.146, 0.184];       // f..j
+    const railPosY = [pyFromLx(-0.344), pyFromLx(0.344)];
+    const railGndY = [pyFromLx(-0.284), pyFromLx(0.284)];
+
+    for (let col = 1; col <= 30; col++) {
+      const lz = -0.725 + (col - 1) * 0.050;
+      const hx = pxFromLz(lz);
+
+      // Power rail holes grouped in blocks of 5 (skip col % 6 === 0)
+      if (col % 6 !== 0) {
+        railPosY.forEach((ry) => hole(hx, ry, 10));
+        railGndY.forEach((ry) => hole(hx, ry, 10));
       }
-      for (let r = 0; r < 5; r++) {
-        ctx.fillRect(x, 56 + r * 12, 5, 5);
-        ctx.fillRect(x, 144 + r * 12, 5, 5);
+
+      // Main 5-hole vertical strips
+      frontRows.forEach((lx) => hole(hx, pyFromLx(lx), 9));
+      rearRows.forEach((lx) => hole(hx, pyFromLx(lx), 9));
+
+      // Column markings (1, 5, 10, 15, 20, 25, 30)
+      if (col === 1 || col % 5 === 0) {
+        ctx.fillStyle = "#78716c";
+        ctx.font = "bold 12px monospace";
+        ctx.fillText(String(col), hx, pyFromLx(-0.207));
+        ctx.fillText(String(col), hx, pyFromLx(0.207));
       }
     }
 
+    // Row labels a..e & f..j on both edges
+    const frontLabels = ["e", "d", "c", "b", "a"];
+    const rearLabels = ["f", "g", "h", "i", "j"];
+    ctx.fillStyle = "#78716c";
+    ctx.font = "bold 13px monospace";
+    [-0.78, 0.78].forEach((lzLbl) => {
+      const lxPix = pxFromLz(lzLbl);
+      frontRows.forEach((lx, i) => ctx.fillText(frontLabels[i], lxPix, pyFromLx(lx)));
+      rearRows.forEach((lx, i) => ctx.fillText(rearLabels[i], lxPix, pyFromLx(lx)));
+    });
+
     const tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 4;
     return tex;
   }
 
@@ -978,28 +1051,46 @@ window.CarStage = (function () {
       grp.add(capTop);
     });
 
-    function makeDomino(w, d, screws) {
+    function makeDomino(w, d, screws, sideDir = null) {
       const dom = new THREE.Group();
       dom.add(makeBox(w, 0.28, d, 0x0284c7));
       for (let s = 0; s < screws; s++) {
         const scr = makeCyl(0.052, 0.052, 0.03, 10, 0xe2e8f0, { metalness: 0.85 });
-        if (w > d) scr.position.set(-w / 4 + (s * w) / screws, 0.15, 0);
-        else scr.position.set(0, 0.15, -d / 3 + (s * d) / screws);
+        let sx = 0;
+        let sz = 0;
+        if (w > d) {
+          sx = -w / 4 + (s * w) / screws;
+          scr.position.set(sx, 0.15, 0);
+        } else {
+          sz = -d / 3 + (s * d) / screws;
+          scr.position.set(0, 0.15, sz);
+        }
         dom.add(scr);
+
+        // Side wire-entry mouth opening directly beneath each screw
+        if (sideDir) {
+          const isX = sideDir === "x-" || sideDir === "x+";
+          const slot = makeBox(isX ? 0.025 : 0.095, 0.11, isX ? 0.095 : 0.025, 0x0f172a, { noEdges: true });
+          if (sideDir === "x-") slot.position.set(-w * 0.5 - 0.002, -0.02, sz);
+          else if (sideDir === "x+") slot.position.set(w * 0.5 + 0.002, -0.02, sz);
+          else if (sideDir === "z-") slot.position.set(sx, -0.02, -d * 0.5 - 0.002);
+          else if (sideDir === "z+") slot.position.set(sx, -0.02, d * 0.5 + 0.002);
+          dom.add(slot);
+        }
       }
       return dom;
     }
 
     // OUT1-2 on North side (-Z), OUT3-4 on South side (+Z), Power 5V/GND/12V on Front-South (-X)
-    const domL = makeDomino(0.44, 0.26, 2);
+    const domL = makeDomino(0.44, 0.26, 2, "z-");
     domL.position.set(0.0, 0.18, -0.58);
     grp.add(domL);
 
-    const domR = makeDomino(0.44, 0.26, 2);
+    const domR = makeDomino(0.44, 0.26, 2, "z+");
     domR.position.set(0.0, 0.18, 0.58);
     grp.add(domR);
 
-    const domPwr = makeDomino(0.26, 0.58, 3);
+    const domPwr = makeDomino(0.26, 0.58, 3, "x-");
     domPwr.position.set(-0.56, 0.18, 0.36);
     grp.add(domPwr);
 
@@ -1045,22 +1136,30 @@ window.CarStage = (function () {
     batterySubGroup.add(holder);
 
     const battTex = makeBattery18650Texture();
-    [-0.24, 0.24].forEach((zPos) => {
+    // 2S series polarity: cells face opposite directions connected by metallic bridge at -X
+    [
+      { zPos: -0.24, posSign: 1 },  // Cell 1: + at +X, - spring at -X
+      { zPos: 0.24, posSign: -1 }   // Cell 2: + at -X, - spring at +X (matches W02 GND wire)
+    ].forEach(({ zPos, posSign }) => {
       const cell = makeCyl(0.20, 0.20, 1.00, 20, 0x2563eb, { map: battTex, roughness: 0.32 });
       cell.rotation.z = Math.PI / 2;
       cell.position.set(0, 0.28, zPos);
       batterySubGroup.add(cell);
 
-      const capPos = makeCyl(0.14, 0.14, 0.04, 12, 0xe2e8f0, { metalness: 0.88 });
+      const capPos = makeCyl(0.11, 0.11, 0.05, 12, 0xe2e8f0, { metalness: 0.88 });
       capPos.rotation.z = Math.PI / 2;
-      capPos.position.set(-0.52, 0.28, zPos);
+      capPos.position.set(posSign * 0.52, 0.28, zPos);
       batterySubGroup.add(capPos);
 
-      const springNeg = makeCyl(0.10, 0.10, 0.05, 10, 0xd1d5db, { metalness: 0.85 });
+      const springNeg = makeCyl(0.13, 0.13, 0.04, 12, 0xd1d5db, { metalness: 0.85 });
       springNeg.rotation.z = Math.PI / 2;
-      springNeg.position.set(0.52, 0.28, zPos);
+      springNeg.position.set(-posSign * 0.52, 0.28, zPos);
       batterySubGroup.add(springNeg);
     });
+    // Series metal jumper plate at -X linking Cell 1 (-) to Cell 2 (+)
+    const seriesTab = makeBox(0.035, 0.14, 0.62, 0xd1d5db, { metalness: 0.88, roughness: 0.25 });
+    seriesTab.position.set(-0.555, 0.28, 0);
+    batterySubGroup.add(seriesTab);
 
     const swHousing = makeBox(0.22, 0.16, 0.16, 0x18181b);
     swHousing.position.set(0.42, 0.10, 0.60);
@@ -1082,6 +1181,25 @@ window.CarStage = (function () {
     bbProper.rotation.y = Math.PI / 2;
     bbProper.position.set(0, 0.08, 0);
     breadboardSubGroup.add(bbProper);
+
+    // 2 flat U-shaped rail bridges linking rear (+X) & front (-X) power rails (Red +5V col 1, Black GND col 2)
+    [
+      { lz: -0.725, lx: 0.344, color: 0xdc2626, lift: 0.22 }, // +5V Red rail bridge
+      { lz: -0.675, lx: 0.284, color: 0x18181b, lift: 0.205 } // GND Black rail bridge
+    ].forEach(({ lz, lx, color, lift }) => {
+      const bridgeCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(lx, 0.16, lz),
+        new THREE.Vector3(lx, lift, lz),
+        new THREE.Vector3(0, lift + 0.01, lz),
+        new THREE.Vector3(-lx, lift, lz),
+        new THREE.Vector3(-lx, 0.16, lz)
+      ]);
+      const bridgeMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(bridgeCurve, 22, 0.0115, 7, false),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.15 })
+      );
+      breadboardSubGroup.add(bridgeMesh);
+    });
 
     grp.add(breadboardSubGroup);
     registerPart(breadboardSubGroup, "power", { subTag: "breadboard", auditKey: "bb" });
@@ -1356,8 +1474,8 @@ window.CarStage = (function () {
     };
   }
 
-  function orientCap(cap, pos, normal) {
-    cap.position.copy(pos).addScaledVector(normal, 0.042);
+  function orientCap(cap, pos, normal, isFerrule = false) {
+    cap.position.copy(pos).addScaledVector(normal, isFerrule ? 0.025 : 0.042);
     const up = new THREE.Vector3(0, 1, 0);
     cap.quaternion.setFromUnitVectors(up, normal);
   }
@@ -1417,12 +1535,18 @@ window.CarStage = (function () {
       wiringGrp.add(hitMesh);
       wireHitMeshes.push(hitMesh);
 
-      const capStart = makeBox(0.042, 0.095, 0.042, 0x18181b, { noEdges: true });
-      const capEnd = makeBox(0.042, 0.095, 0.042, 0x18181b, { noEdges: true });
+      const startFerrule = Boolean(spec.start && spec.start.ferrule);
+      const endFerrule = Boolean(spec.end && spec.end.ferrule);
+      const capStart = startFerrule
+        ? makeCyl(0.019, 0.019, 0.052, 8, 0xcbd5e1, { metalness: 0.85, roughness: 0.25 })
+        : makeBox(0.036, 0.090, 0.036, 0x18181b, { noEdges: true });
+      const capEnd = endFerrule
+        ? makeCyl(0.019, 0.019, 0.052, 8, 0xcbd5e1, { metalness: 0.85, roughness: 0.25 })
+        : makeBox(0.036, 0.090, 0.036, 0x18181b, { noEdges: true });
       capStart.material.transparent = true;
       capEnd.material.transparent = true;
-      orientCap(capStart, built.pStart, built.nStart);
-      orientCap(capEnd, built.pEnd, built.nEnd);
+      orientCap(capStart, built.pStart, built.nStart, startFerrule);
+      orientCap(capEnd, built.pEnd, built.nEnd, endFerrule);
       wiringGrp.add(capStart, capEnd);
 
       const pMesh = new THREE.Mesh(
@@ -1472,8 +1596,8 @@ window.CarStage = (function () {
       w.haloMesh.geometry = new THREE.TubeGeometry(built.curve, 36, 0.048, 10, false);
       w.hitMesh.geometry.dispose();
       w.hitMesh.geometry = new THREE.TubeGeometry(built.curve, 24, 0.026, 6, false);
-      orientCap(w.capStart, built.pStart, built.nStart);
-      orientCap(w.capEnd, built.pEnd, built.nEnd);
+      orientCap(w.capStart, built.pStart, built.nStart, Boolean(w.spec.start && w.spec.start.ferrule));
+      orientCap(w.capEnd, built.pEnd, built.nEnd, Boolean(w.spec.end && w.spec.end.ferrule));
     });
   }
 
