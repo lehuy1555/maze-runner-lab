@@ -538,7 +538,7 @@
                   const thumb = lessonCards[cIdx]?.images?.[0]?.src || "";
                   return `
                 <button class="gallery-card gallery-card--featured" type="button" data-card-idx="${cIdx}" title="Bấm để mở trang bài giảng chi tiết">
-                  ${thumb ? `<img src="${thumb}" alt="${escapeHtml(c.title)}" loading="lazy" />` : ""}
+                  ${thumb ? `<img src="${thumb}" alt="${escapeHtml(c.title)}" loading="lazy" decoding="async" />` : ""}
                   <span class="gallery-card__tag">${c.tag}</span>
                   <span class="gallery-card__cap">${c.title}</span>
                   <span class="gallery-card__cta">Mở bài giảng ↗</span>
@@ -549,7 +549,7 @@
                 .map(
                   (g, gIdx) => `
                 <button class="gallery-card" type="button" data-gallery-idx="${gIdx}" title="Bấm để mở trang giảng chi tiết">
-                  <img src="${g.img}" alt="${escapeHtml(g.title)}" loading="lazy" />
+                  <img src="${g.img}" alt="${escapeHtml(g.title)}" loading="lazy" decoding="async" />
                   <span class="gallery-card__cap">${g.title}</span>
                   <span class="gallery-card__cta">Mở bài giảng ↗</span>
                 </button>`
@@ -615,7 +615,7 @@
         ${
           mod.wiringDiagramImg
             ? `<button class="wiring-diagram-card" id="btn-wiring-img" type="button">
-                <img src="${mod.wiringDiagramImg.img}" alt="${mod.wiringDiagramImg.caption}" />
+                <img src="${mod.wiringDiagramImg.img}" alt="${mod.wiringDiagramImg.caption}" loading="lazy" decoding="async" />
                 <span>${mod.wiringDiagramImg.caption} (Bấm để phóng to)</span>
               </button>`
             : ""
@@ -1465,11 +1465,11 @@
           <svg id="lm-bbx-svg" viewBox="0 0 264 225" class="bbx-svg" aria-label="Sơ đồ cấu trúc kẹp đồng bên trong Breadboard"></svg>
           <div class="bbx-photos">
             <button type="button" class="bbx-photo-card" data-bbx-zoom="./assets/slides/breadboard_clip.png" data-bbx-cap="Thanh kẹp kim loại 5 lỗ thực tế bên trong Breadboard">
-              <img src="./assets/slides/breadboard_clip.png" alt="Thanh kẹp kim loại 5 lỗ thực tế" />
+              <img src="./assets/slides/breadboard_clip.png" alt="Thanh kẹp kim loại 5 lỗ thực tế" loading="lazy" decoding="async" />
               <span>Thanh kẹp kim loại 5 lỗ thực tế</span>
             </button>
             <button type="button" class="bbx-photo-card" data-bbx-zoom="./assets/slides/breadboard_back.jpg" data-bbx-cap="Mặt sau Breadboard lộ các thanh nối nguồn và hàng 5 lỗ">
-              <img src="./assets/slides/breadboard_back.jpg" alt="Mặt sau Breadboard lộ thanh nối" />
+              <img src="./assets/slides/breadboard_back.jpg" alt="Mặt sau Breadboard lộ thanh nối" loading="lazy" decoding="async" />
               <span>Mặt sau Breadboard lộ thanh nối</span>
             </button>
           </div>
@@ -1916,7 +1916,7 @@
           const h = 280;
           miniRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
           miniRenderer.setSize(w, h);
-          miniRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          miniRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
           miniRenderer.setClearColor(isDark ? 0x1c1917 : 0xf5ede5, 1);
           miniRenderer.domElement.style.width = "100%";
           miniRenderer.domElement.style.height = "100%";
@@ -3274,7 +3274,7 @@
             .map(
               (im, idx) => `
             <button type="button" class="lm-img-card" data-lm-img="${idx}" title="Bấm để phóng to ảnh">
-              <img src="${im.src}" alt="${escapeHtml(im.caption)}" />
+              <img src="${im.src}" alt="${escapeHtml(im.caption)}" loading="lazy" decoding="async" />
               <span>${im.caption}</span>
             </button>`
             )
@@ -3289,7 +3289,7 @@
               (q, qi) => `
             <div class="lm-qr-card">
               <button type="button" class="lm-qr-img-btn" data-lm-qr="${qi}" title="Bấm để phóng to mã QR">
-                <img src="${q.img}" alt="${escapeHtml(q.title)}" />
+                <img src="${q.img}" alt="${escapeHtml(q.title)}" loading="lazy" decoding="async" />
               </button>
               <div class="lm-qr-meta">
                 <strong>${q.title}</strong>
@@ -3442,6 +3442,7 @@
     renderLessonModalItem();
     lessonModalEl.classList.add("is-open");
     lessonModalEl.setAttribute("aria-hidden", "false");
+    if (window.CarStage && window.CarStage.setPaused) window.CarStage.setPaused(true);
     trackClarity("open_lesson", { module: modId, lesson: (lessonDeck[lessonDeckIdx] && lessonDeck[lessonDeckIdx].title) || "" });
   }
 
@@ -3453,6 +3454,7 @@
     if (!lessonModalEl) return;
     lessonModalEl.classList.remove("is-open");
     lessonModalEl.setAttribute("aria-hidden", "true");
+    if (window.CarStage && window.CarStage.setPaused) window.CarStage.setPaused(false);
   }
 
   function stepLessonModal(delta) {
@@ -3828,30 +3830,34 @@
     }
   });
 
-  // Boot (start on Overview camera looking at whole 3D car!)
+  // Boot: paint UI shell & lesson cards immediately, defer heavy WebGL 3D init to next frame for faster LCP!
   initTheme();
-  window.CarStage.init(carContainerEl, {
-    onSelect: (modId) => {
-      hideTooltip();
-      if (liveSimActive) stopLiveSim();
-      selectModuleAndStep(modId, activeStep, { flyCamera: true, openFirstSubpart: true, isolate: true });
-    },
-    onHover: (modId, e) => showTooltip(modId, e),
-    onProjectHotspots: updateProjectedHotspots,
-    onSelectWire: (wireId) => {
-      hideTooltip();
-      selectWire(wireId);
-    },
-    onHoverWire: (wireId, e) => showWireTooltip(wireId, e),
-    onProjectWirePoint: updateProjectedWirePoint,
-    onClearSelection: () => exitFocusMode(),
-    onSimTelemetry: updateLiveSimTelemetry
+  selectModuleAndStep(activeModuleId, activeStep, { flyCamera: false, openFirstSubpart: false, isolate: false });
+  const initThemeName = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  requestAnimationFrame(() => {
+    if (!window.CarStage || !window.CarStage.init) return;
+    window.CarStage.init(carContainerEl, {
+      onSelect: (modId) => {
+        hideTooltip();
+        if (liveSimActive) stopLiveSim();
+        selectModuleAndStep(modId, activeStep, { flyCamera: true, openFirstSubpart: true, isolate: true });
+      },
+      onHover: (modId, e) => showTooltip(modId, e),
+      onProjectHotspots: updateProjectedHotspots,
+      onSelectWire: (wireId) => {
+        hideTooltip();
+        selectWire(wireId);
+      },
+      onHoverWire: (wireId, e) => showWireTooltip(wireId, e),
+      onProjectWirePoint: updateProjectedWirePoint,
+      onClearSelection: () => exitFocusMode(),
+      onSimTelemetry: updateLiveSimTelemetry
+    });
+    window.CarStage.setTheme(initThemeName);
+    window.CarStage.setActiveModule(activeModuleId, false, false);
+    window.CarStage.resetOverview();
   });
   window.MazeBotApp = {
     openLive3DSim: (mode, rule) => startLiveSim(mode, rule)
   };
-  // Initial landing: stay on Overview camera so user sees the entire 3D car first!
-  selectModuleAndStep(activeModuleId, activeStep, { flyCamera: false, openFirstSubpart: false, isolate: false });
-  const initThemeName = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-  window.CarStage.setTheme(initThemeName);
 })();

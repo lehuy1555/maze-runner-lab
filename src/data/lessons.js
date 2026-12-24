@@ -1735,7 +1735,7 @@ void thoatKet() {
         slides: "",
         title: "Mẹo thi đấu Maze Runner & Kiểm tra xe 2 phút trước giờ chạy",
         images: [
-          { src: "./assets/slides/arena_comp.png", caption: "Đấu trường thực tế cuộc thi Maze Runner" }
+          { src: "./assets/slides/arena_comp.jpg", caption: "Đấu trường thực tế cuộc thi Maze Runner" }
         ],
         analogy: "Đội về đích nhanh nhất thường không phải đội chạy bạt mạng — mà là đội vào cua gọn gàng và không bao giờ đâm kẹt vào góc tường.",
         bullets: [
