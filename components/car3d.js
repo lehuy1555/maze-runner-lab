@@ -4,6 +4,8 @@ window.CarStage = (function () {
   let scene = null;
   let camera = null;
   let rafId = null;
+  let isRenderPaused = false;
+  let visibilityBound = false;
 
   let onSelectCb = null;
   let onHoverCb = null;
@@ -2680,6 +2682,10 @@ window.CarStage = (function () {
   }
 
   function animate() {
+    if (isRenderPaused || document.hidden) {
+      rafId = null;
+      return;
+    }
     rafId = requestAnimationFrame(animate);
     const now = performance.now() * 0.001;
     const dt = Math.min(0.05, Math.max(0.001, now - prevAnimTime));
@@ -3297,7 +3303,7 @@ window.CarStage = (function () {
     camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 160);
 
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(w, h);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -3357,6 +3363,21 @@ window.CarStage = (function () {
       camState.target.copy(sph.target);
     }
     syncCameraToSpherical();
+
+    if (!visibilityBound) {
+      visibilityBound = true;
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        } else if (!isRenderPaused && !rafId && renderer) {
+          prevAnimTime = performance.now() * 0.001;
+          animate();
+        }
+      });
+    }
 
     if (rafId) cancelAnimationFrame(rafId);
     animate();
@@ -3587,6 +3608,19 @@ window.CarStage = (function () {
     return violations;
   }
 
+  function setPaused(paused) {
+    isRenderPaused = Boolean(paused);
+    if (isRenderPaused) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    } else if (!document.hidden && !rafId && renderer) {
+      prevAnimTime = performance.now() * 0.001;
+      animate();
+    }
+  }
+
   function getDebugSnapshot() {
     return {
       wireCount: wireEntries.length,
@@ -3594,6 +3628,7 @@ window.CarStage = (function () {
       focusedSubpartId,
       selectedWireId,
       liveSimMode,
+      isRenderPaused,
       boldWireVisible: wireEntries.some((w) => w.boldMesh && w.boldMesh.visible),
       deck2Opacity: deck2AcrylicMesh ? deck2AcrylicMesh.material.opacity : 1,
       unoOpacity: auditBoxes.arduino ? auditBoxes.arduino.children[0].material.opacity : 1,
@@ -3615,6 +3650,7 @@ window.CarStage = (function () {
     setObstacleDistance,
     setPowerState,
     setAutoRotate,
+    setPaused,
     setTheme,
     selectWire,
     setHoveredWire,
